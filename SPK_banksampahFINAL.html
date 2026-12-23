@@ -1,0 +1,2366 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SPK Bank Sampah Daerah - AHP-TOPSIS | Database SIPSN</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Chart.js CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- SheetJS (XLS/XLSX Parser & Generator) CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <!-- Google Fonts: Plus Jakarta Sans & JetBrains Mono -->
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- KaTeX CDN -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.body, {delimiters: [{left: '$$', right: '$$', display: true}, {left: '$', right: '$', display: false}]});"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Plus Jakarta Sans', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        navy: {
+                            950: '#030718',
+                            900: '#050B24',
+                            800: '#0B1437',
+                            700: '#132054',
+                            600: '#1D2F73',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            background-color: #050B24;
+            color: #F1F5F9;
+            overflow-x: hidden;
+        }
+        .glass-card {
+            background: rgba(11, 20, 55, 0.76);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(6, 182, 212, 0.18);
+            box-shadow: 0 8px 32px 0 rgba(2, 6, 23, 0.45);
+        }
+        .glass-card-hover {
+            transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .glass-card-hover:hover {
+            border-color: rgba(6, 182, 212, 0.45);
+            transform: translateY(-2px);
+        }
+        .bg-grid-pattern {
+            background-image: radial-gradient(rgba(6, 182, 212, 0.11) 1px, transparent 1px);
+            background-size: 28px 28px;
+        }
+        .nav-link.active {
+            background: linear-gradient(90deg, rgba(6, 182, 212, 0.2) 0%, rgba(99, 102, 241, 0.08) 100%);
+            border-left: 3px solid #06B6D4;
+            color: #22D3EE;
+        }
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #050B24;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #1D2F73;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #06B6D4;
+        }
+        select option {
+            background-color: #0B1437;
+            color: #F1F5F9;
+        }
+        .katex {
+            font-size: 1.03em !important;
+            color: #E2E8F0;
+        }
+    </style>
+</head>
+<body class="bg-navy-900 text-slate-100 font-sans antialiased bg-grid-pattern">
+
+    <!-- Toast Notification Container (No alert()) -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- Custom Modal Konfirmasi (No confirm()) -->
+    <div id="confirm-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4">
+        <div class="glass-card rounded-2xl max-w-md w-full p-6 border border-rose-500/40 shadow-2xl space-y-4">
+            <div class="flex items-center gap-3 text-rose-400">
+                <div class="w-10 h-10 rounded-xl bg-rose-500/20 flex items-center justify-center">
+                    <i class="fa-solid fa-triangle-exclamation text-lg"></i>
+                </div>
+                <h3 id="confirm-modal-title" class="text-lg font-bold text-white">Konfirmasi Tindakan</h3>
+            </div>
+            <p id="confirm-modal-message" class="text-sm text-slate-300 leading-relaxed">
+                Apakah Anda yakin ingin melanjutkan tindakan ini?
+            </p>
+            <div class="flex justify-end gap-3 pt-2">
+                <button id="confirm-modal-cancel" class="px-4 py-2 rounded-xl bg-navy-800 hover:bg-navy-700 text-slate-300 text-xs font-semibold border border-slate-700 transition">
+                    Batal
+                </button>
+                <button id="confirm-modal-ok" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold shadow-lg shadow-rose-500/20 transition">
+                    Ya, Lanjutkan
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Mobile Header -->
+    <header class="lg:hidden sticky top-0 z-40 glass-card border-b border-cyan-500/20 px-4 py-3 flex items-center justify-between">
+        <div class="flex items-center gap-3">
+            <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-cyan-500 via-indigo-500 to-emerald-500 flex items-center justify-center text-navy-950 font-bold">
+                <i class="fa-solid fa-recycle text-lg"></i>
+            </div>
+            <div>
+                <h1 class="font-bold text-sm text-white leading-none">SPK BANK SAMPAH</h1>
+                <p id="mobile-db-status" class="text-[11px] text-cyan-400 font-mono mt-0.5">IndexedDB • 0 Data</p>
+            </div>
+        </div>
+        <button id="mobile-menu-btn" class="p-2.5 rounded-xl bg-navy-800 border border-cyan-500/30 text-cyan-400">
+            <i class="fa-solid fa-bars text-lg"></i>
+        </button>
+    </header>
+
+    <div id="mobile-overlay" class="fixed inset-0 bg-black/70 z-40 hidden lg:hidden backdrop-blur-sm"></div>
+
+    <div class="flex min-h-screen">
+        <!-- Sidebar Navigation -->
+        <aside id="sidebar" class="fixed lg:sticky top-0 left-0 z-50 h-screen w-72 bg-navy-950/95 lg:bg-navy-950/85 backdrop-blur-xl border-r border-cyan-500/15 flex flex-col justify-between transform -translate-x-full lg:translate-x-0 transition-transform duration-300 ease-in-out">
+            <div>
+                <div class="p-6 border-b border-cyan-500/15">
+                    <div class="flex items-center justify-between">
+                        <div class="flex items-center gap-3">
+                            <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-cyan-500 via-indigo-500 to-emerald-500 flex items-center justify-center text-navy-950 shadow-lg shadow-cyan-500/20">
+                                <i class="fa-solid fa-recycle text-xl"></i>
+                            </div>
+                            <div>
+                                <span class="text-[10px] font-mono uppercase tracking-widest text-emerald-400 block">SIPSN • AHP-TOPSIS</span>
+                                <h1 class="font-extrabold text-base text-white tracking-tight">SPK Bank Sampah</h1>
+                            </div>
+                        </div>
+                        <button id="close-sidebar-btn" class="lg:hidden p-2 text-slate-400 hover:text-white">
+                            <i class="fa-solid fa-xmark text-lg"></i>
+                        </button>
+                    </div>
+
+                    <!-- Database Status Pill -->
+                    <div class="mt-4 px-3 py-2 rounded-xl bg-navy-900 border border-emerald-500/30 flex items-center justify-between text-xs">
+                        <span class="flex items-center gap-1.5 text-slate-300">
+                            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                            <span id="sidebar-db-type">DB: IndexedDB</span>
+                        </span>
+                        <span id="sidebar-db-count" class="font-mono font-bold text-cyan-400">0 Data</span>
+                    </div>
+                </div>
+
+                <nav class="p-4 space-y-1.5 overflow-y-auto max-h-[calc(100vh-230px)]">
+                    <a href="#homepage" class="nav-link active flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium text-slate-300 hover:bg-navy-800/70 hover:text-cyan-300 transition">
+                        <i class="fa-solid fa-house w-5 text-center text-cyan-400"></i>
+                        <span>1. Homepage & Ringkasan</span>
+                    </a>
+                    <a href="#penjelasan-rumus" class="nav-link flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium text-slate-300 hover:bg-navy-800/70 hover:text-cyan-300 transition">
+                        <i class="fa-solid fa-square-root-variable w-5 text-center text-indigo-400"></i>
+                        <span>2. Konsep & Rumus Matematis</span>
+                    </a>
+                    <a href="#kriteria-ahp" class="nav-link flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium text-slate-300 hover:bg-navy-800/70 hover:text-cyan-300 transition">
+                        <i class="fa-solid fa-scale-balanced w-5 text-center text-cyan-400"></i>
+                        <span>3. Kriteria & Bobot AHP</span>
+                    </a>
+                    <a href="#input-database" class="nav-link flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium text-slate-300 hover:bg-navy-800/70 hover:text-cyan-300 transition">
+                        <i class="fa-solid fa-database w-5 text-center text-emerald-400"></i>
+                        <span>4. Input Manual & Database</span>
+                    </a>
+                    <a href="#tahapan-topsis" class="nav-link flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium text-slate-300 hover:bg-navy-800/70 hover:text-cyan-300 transition">
+                        <i class="fa-solid fa-calculator w-5 text-center text-indigo-400"></i>
+                        <span>5. Perhitungan TOPSIS</span>
+                    </a>
+                    <a href="#hasil-perangkingan" class="nav-link flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium text-slate-300 hover:bg-navy-800/70 hover:text-cyan-300 transition">
+                        <i class="fa-solid fa-trophy w-5 text-center text-amber-400"></i>
+                        <span>6. Hasil & Perangkingan</span>
+                    </a>
+                </nav>
+            </div>
+
+            <div class="p-4 border-t border-cyan-500/15 bg-navy-900/70 space-y-1.5">
+                <div class="flex items-center justify-between text-xs">
+                    <span class="text-slate-400">Konsistensi AHP:</span>
+                    <span id="sidebar-cr-badge" class="px-2 py-0.5 rounded-full font-mono font-semibold bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">CR: 0.0167</span>
+                </div>
+                <p class="text-[11px] text-slate-400 leading-relaxed">
+                    Seluruh data input tersimpan otomatis di browser Anda.
+                </p>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="flex-1 min-w-0 px-4 sm:px-6 lg:px-10 py-6 lg:py-10 space-y-16 max-w-7xl mx-auto">
+
+            <!-- =====================================================================
+                 SECTION 1: HOMEPAGE & RINGKASAN KPI DINAMIS
+            ====================================================================== -->
+            <section id="homepage" class="scroll-mt-20 space-y-8">
+                <div class="glass-card rounded-3xl p-6 sm:p-10 relative overflow-hidden">
+                    <div class="absolute -top-24 -right-24 w-72 h-72 bg-cyan-500/15 rounded-full blur-3xl pointer-events-none"></div>
+                    <div class="absolute -bottom-24 -left-24 w-72 h-72 bg-indigo-500/15 rounded-full blur-3xl pointer-events-none"></div>
+
+                    <div class="relative z-10 max-w-4xl">
+                        <div class="inline-flex flex-wrap items-center gap-2 px-3.5 py-1.5 rounded-full bg-cyan-500/10 border border-cyan-500/30 text-cyan-300 text-xs font-mono mb-5">
+                            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                            <span>SPK HYBRID AHP-TOPSIS • STANDAR DATASET SIPSN</span>
+                            <span id="hero-db-badge" class="px-2 py-0.5 rounded bg-indigo-500/25 text-indigo-300 border border-indigo-500/30">DB: IndexedDB Aktif</span>
+                        </div>
+                        <h1 class="text-2xl sm:text-4xl lg:text-[40px] font-extrabold tracking-tight text-white leading-tight">
+                            Sistem Pendukung Keputusan Penentuan Prioritas Pengembangan <span class="text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 via-indigo-400 to-emerald-400">Bank Sampah Daerah</span> di Indonesia
+                        </h1>
+                        <p class="mt-4 text-slate-300 text-sm sm:text-base leading-relaxed">
+                            Aplikasi analisis multi-kriteria berbasis data SIPSN dengan pembobotan pakar <strong class="text-cyan-300">Analytical Hierarchy Process (AHP)</strong> dan pemeringkatan kedekatan solusi ideal <strong class="text-emerald-300">TOPSIS</strong>. Mulai dari database kosong, input data kabupaten/kota secara manual atau impor CSV, dan sistem otomatis menghitung bobot, jarak Euclidean, peringkat, serta kategori prioritas.
+                        </p>
+
+                        <div class="mt-7 flex flex-wrap gap-3.5">
+                            <a href="#input-database" class="px-5 py-3 rounded-xl bg-gradient-to-r from-cyan-500 to-emerald-500 hover:from-cyan-400 hover:to-emerald-400 text-navy-950 font-bold text-sm shadow-lg shadow-cyan-500/25 transition flex items-center gap-2">
+                                <i class="fa-solid fa-plus-circle"></i>
+                                <span>Input Data Daerah Manual</span>
+                            </a>
+                            <a href="#kriteria-ahp" class="px-5 py-3 rounded-xl bg-navy-800 hover:bg-navy-700 border border-indigo-500/40 text-indigo-300 font-semibold text-sm transition flex items-center gap-2">
+                                <i class="fa-solid fa-scale-balanced"></i>
+                                <span>Cek Bobot AHP (CR: 0.0167)</span>
+                            </a>
+                            <a href="#hasil-perangkingan" class="px-5 py-3 rounded-xl bg-navy-800/70 hover:bg-navy-800 border border-slate-700 text-slate-200 font-medium text-sm transition flex items-center gap-2">
+                                <i class="fa-solid fa-trophy text-amber-400"></i>
+                                <span>Lihat Hasil Perangkingan</span>
+                            </a>
+                        </div>
+
+                        <!-- Penjelasan Rinci Sistem Pendukung Keputusan -->
+                        <div class="mt-8 pt-7 border-t border-cyan-500/20 space-y-5">
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                <div class="p-4 sm:p-5 rounded-2xl bg-navy-900/75 border border-cyan-500/20 space-y-2">
+                                    <div class="flex items-center gap-2 text-cyan-300 font-bold text-sm">
+                                        <i class="fa-solid fa-circle-nodes"></i>
+                                        <span>Mengapa Diperlukan SPK Bank Sampah Daerah?</span>
+                                    </div>
+                                    <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+                                        Pengelolaan sampah di tingkat kabupaten/kota menghadapi tantangan yang beragam—mulai dari tingginya timbulan harian dan proporsi sampah yang belum terkelola, ketimpangan jumlah Bank Sampah Unit (BSU) dan Bank Sampah Induk (BSI), hingga kesiapan regulasi Rencana Induk Pengelolaan Sampah (RIPS). Sistem ini membantu pengambil kebijakan menentukan daerah prioritas secara objektif, terukur, dan berbasis data SIPSN.
+                                    </p>
+                                </div>
+
+                                <div class="p-4 sm:p-5 rounded-2xl bg-navy-900/75 border border-indigo-500/20 space-y-2">
+                                    <div class="flex items-center gap-2 text-indigo-300 font-bold text-sm">
+                                        <i class="fa-solid fa-layer-group"></i>
+                                        <span>Sinergi Hybrid AHP &amp; TOPSIS</span>
+                                    </div>
+                                    <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+                                        <strong>AHP</strong> menetapkan bobot kepentingan antar-kriteria berdasarkan perbandingan berpasangan skala Saaty sekaligus menguji konsistensi penilaian ($CR \le 0{,}10$). Selanjutnya, <strong>TOPSIS</strong> mengevaluasi setiap daerah alternatif terhadap solusi ideal positif ($A^+$) dan solusi ideal negatif ($A^-$) untuk menghasilkan skor preferensi ($C_i$), peringkat, serta kategori prioritas.
+                                    </p>
+                                </div>
+                            </div>
+
+                            <div class="p-4 sm:p-5 rounded-2xl bg-navy-900/60 border border-slate-800 space-y-3">
+                                <div class="flex flex-wrap items-center justify-between gap-2">
+                                    <span class="text-xs font-mono uppercase tracking-wider text-emerald-400 font-bold">
+                                        <i class="fa-solid fa-route mr-1.5"></i>Alur Kerja Sistem (End-to-End)
+                                    </span>
+                                    <span class="text-[11px] font-mono text-slate-400">Otomatis &amp; Tersimpan di IndexedDB</span>
+                                </div>
+                                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
+                                    <div class="p-3 rounded-xl bg-navy-950/90 border border-slate-800/90">
+                                        <span class="font-mono font-bold text-cyan-400 block mb-1">1. Bobot Kriteria (AHP)</span>
+                                        <p class="text-slate-300 leading-relaxed">Gunakan matriks default SIPSN ($CR = 0{,}0167$) atau sesuaikan perbandingan antar 5 kriteria.</p>
+                                    </div>
+                                    <div class="p-3 rounded-xl bg-navy-950/90 border border-slate-800/90">
+                                        <span class="font-mono font-bold text-emerald-400 block mb-1">2. Input Data Daerah</span>
+                                        <p class="text-slate-300 leading-relaxed">Masukkan data C1–C5 per kabupaten/kota secara manual, contoh uji, atau impor CSV/JSON.</p>
+                                    </div>
+                                    <div class="p-3 rounded-xl bg-navy-950/90 border border-slate-800/90">
+                                        <span class="font-mono font-bold text-indigo-400 block mb-1">3. Komputasi TOPSIS</span>
+                                        <p class="text-slate-300 leading-relaxed">Sistem menghitung matriks $R$, terbobot $Y$, jarak $D^+$ &amp; $D^-$, serta nilai preferensi $C_i$.</p>
+                                    </div>
+                                    <div class="p-3 rounded-xl bg-navy-950/90 border border-slate-800/90">
+                                        <span class="font-mono font-bold text-amber-400 block mb-1">4. Prioritas &amp; Ekspor</span>
+                                        <p class="text-slate-300 leading-relaxed">Tinjau peringkat, grafik, dan kategori prioritas, lalu unduh rekap hasil ke format CSV.</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Dynamic KPI Cards (Calculated from user's IndexedDB records) -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+                    <div class="glass-card glass-card-hover rounded-2xl p-5">
+                        <div class="flex items-center justify-between">
+                            <span class="text-[11px] font-mono uppercase text-slate-400">Daerah Terinput</span>
+                            <div class="w-8 h-8 rounded-lg bg-cyan-500/15 text-cyan-400 flex items-center justify-center">
+                                <i class="fa-solid fa-map-pin"></i>
+                            </div>
+                        </div>
+                        <div id="kpi-total-daerah" class="mt-3 text-2xl font-extrabold text-white font-mono">0</div>
+                        <p class="mt-1 text-[11px] text-cyan-400">Alternatif di Database</p>
+                    </div>
+
+                    <div class="glass-card glass-card-hover rounded-2xl p-5">
+                        <div class="flex items-center justify-between">
+                            <span class="text-[11px] font-mono uppercase text-slate-400">Total Timbulan (C1)</span>
+                            <div class="w-8 h-8 rounded-lg bg-indigo-500/15 text-indigo-400 flex items-center justify-center">
+                                <i class="fa-solid fa-dumpster"></i>
+                            </div>
+                        </div>
+                        <div id="kpi-total-timbulan" class="mt-3 text-2xl font-extrabold text-white font-mono">0</div>
+                        <p class="mt-1 text-[11px] text-slate-400">Ton / Hari</p>
+                    </div>
+
+                    <div class="glass-card glass-card-hover rounded-2xl p-5">
+                        <div class="flex items-center justify-between">
+                            <span class="text-[11px] font-mono uppercase text-slate-400">Est. Blm Terkelola</span>
+                            <div class="w-8 h-8 rounded-lg bg-rose-500/15 text-rose-400 flex items-center justify-center">
+                                <i class="fa-solid fa-triangle-exclamation"></i>
+                            </div>
+                        </div>
+                        <div id="kpi-belum-terkelola" class="mt-3 text-2xl font-extrabold text-white font-mono">0</div>
+                        <p class="mt-1 text-[11px] text-rose-400">Ton / Hari ($\sum C_1 \times C_2$)</p>
+                    </div>
+
+                    <div class="glass-card glass-card-hover rounded-2xl p-5">
+                        <div class="flex items-center justify-between">
+                            <span class="text-[11px] font-mono uppercase text-slate-400">Total BSU & BSI</span>
+                            <div class="w-8 h-8 rounded-lg bg-emerald-500/15 text-emerald-400 flex items-center justify-center">
+                                <i class="fa-solid fa-building-ngo"></i>
+                            </div>
+                        </div>
+                        <div id="kpi-total-bs" class="mt-3 text-2xl font-extrabold text-white font-mono">0 / 0</div>
+                        <p class="mt-1 text-[11px] text-emerald-400">BSU Aktif / BSI Aktif</p>
+                    </div>
+
+                    <div class="glass-card glass-card-hover rounded-2xl p-5">
+                        <div class="flex items-center justify-between">
+                            <span class="text-[11px] font-mono uppercase text-slate-400">Konsistensi AHP</span>
+                            <div class="w-8 h-8 rounded-lg bg-amber-500/15 text-amber-400 flex items-center justify-center">
+                                <i class="fa-solid fa-shield-check"></i>
+                            </div>
+                        </div>
+                        <div id="kpi-cr-value" class="mt-3 text-2xl font-extrabold text-emerald-400 font-mono">0.0167</div>
+                        <p id="kpi-cr-status" class="mt-1 text-[11px] text-emerald-300">Konsisten (CR &le; 0.10)</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- =====================================================================
+                 SECTION 2: PENJELASAN KONSEP & RUMUS MATEMATIS AHP-TOPSIS
+            ====================================================================== -->
+            <section id="penjelasan-rumus" class="scroll-mt-20 space-y-6">
+                <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-cyan-500/20 pb-4">
+                    <div>
+                        <span class="text-xs font-mono uppercase tracking-widest text-indigo-400">Landasan Metodologi</span>
+                        <h2 class="text-2xl sm:text-3xl font-bold text-white mt-1">Konsep & Rumus Matematis AHP-TOPSIS</h2>
+                    </div>
+                    <span class="text-xs font-mono text-slate-400 bg-navy-800 px-3 py-1.5 rounded-lg border border-slate-700">
+                        5 Kriteria SIPSN • $RI_5 = 1.12$
+                    </span>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                    <!-- Rumus AHP -->
+                    <div class="glass-card rounded-2xl p-6 space-y-4">
+                        <div class="flex items-center gap-3">
+                            <div class="w-10 h-10 rounded-xl bg-cyan-500/20 text-cyan-400 flex items-center justify-center font-bold">
+                                AHP
+                            </div>
+                            <div>
+                                <h3 class="text-lg font-bold text-white">Pembobotan Kriteria (AHP)</h3>
+                                <p class="text-xs text-slate-400">Matriks Perbandingan Berpasangan & Uji Konsistensi</p>
+                            </div>
+                        </div>
+
+                        <div class="p-4 rounded-xl bg-navy-900/90 border border-slate-800 space-y-2 text-xs">
+                            <p class="font-semibold text-cyan-300 uppercase">1. Normalisasi Matriks & Eigenvector Bobot ($w_j$)</p>
+                            <div class="overflow-x-auto">
+                                $$\bar{a}_{ij} = \frac{a_{ij}}{\sum_{k=1}^{n} a_{kj}}, \qquad w_i = \frac{1}{n}\sum_{j=1}^{n} \bar{a}_{ij}$$
+                            </div>
+                        </div>
+
+                        <div class="p-4 rounded-xl bg-navy-900/90 border border-slate-800 space-y-2 text-xs">
+                            <p class="font-semibold text-cyan-300 uppercase">2. Eigenvalue Maksimum ($\lambda_{\max}$), CI, dan CR</p>
+                            <div class="overflow-x-auto">
+                                $$\lambda_{\max} = \frac{1}{n}\sum_{i=1}^{n} \frac{(A \cdot W)_i}{w_i}, \quad CI = \frac{\lambda_{\max} - n}{n - 1}, \quad CR = \frac{CI}{RI_n}$$
+                            </div>
+                            <p class="text-emerald-400 pt-1">
+                                Dengan $n=5$ ($RI_5 = 1.12$), matriks dinyatakan konsisten jika $CR \le 0.10$.
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- Rumus TOPSIS -->
+                    <div class="glass-card rounded-2xl p-6 space-y-4">
+                        <div class="flex items-center gap-3">
+                            <div class="w-10 h-10 rounded-xl bg-emerald-500/20 text-emerald-400 flex items-center justify-center font-bold text-xs">
+                                TOPSIS
+                            </div>
+                            <div>
+                                <h3 class="text-lg font-bold text-white">Perangkingan Alternatif (TOPSIS)</h3>
+                                <p class="text-xs text-slate-400">Kedekatan Relatif terhadap Solusi Ideal Positif & Negatif</p>
+                            </div>
+                        </div>
+
+                        <div class="p-4 rounded-xl bg-navy-900/90 border border-slate-800 space-y-2 text-xs">
+                            <p class="font-semibold text-emerald-300 uppercase">1. Normalisasi Euclidean ($R$) & Terbobot ($Y$)</p>
+                            <div class="overflow-x-auto">
+                                $$r_{ij} = \frac{x_{ij}}{\sqrt{\sum_{i=1}^{m} x_{ij}^2}}, \qquad y_{ij} = w_j \cdot r_{ij}$$
+                            </div>
+                        </div>
+
+                        <div class="p-4 rounded-xl bg-navy-900/90 border border-slate-800 space-y-2 text-xs">
+                            <p class="font-semibold text-emerald-300 uppercase">2. Solusi Ideal ($A^+, A^-$), Jarak ($D^+, D^-$), & Preferensi ($C_i$)</p>
+                            <div class="overflow-x-auto">
+                                $$D_i^+ = \sqrt{\sum_{j=1}^{5}(y_{ij} - y_j^+)^2}, \quad D_i^- = \sqrt{\sum_{j=1}^{5}(y_{ij} - y_j^-)^2}, \quad C_i = \frac{D_i^-}{D_i^- + D_i^+}$$
+                            </div>
+                            <p class="text-slate-400 pt-1">
+                                Untuk kriteria <strong>Benefit</strong> ($C_1, C_2, C_5$): $y_j^+ = \max y_{ij}$. Untuk <strong>Cost</strong> ($C_3, C_4$): $y_j^+ = \min y_{ij}$.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- =====================================================================
+                 SECTION 3: PENENTUAN KRITERIA & PEMBOBOTAN AHP INTERAKTIF
+            ====================================================================== -->
+            <section id="kriteria-ahp" class="scroll-mt-20 space-y-6">
+                <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-cyan-500/20 pb-4">
+                    <div>
+                        <span class="text-xs font-mono uppercase tracking-widest text-cyan-400">Sesuai Dataset SIPSN</span>
+                        <h2 class="text-2xl sm:text-3xl font-bold text-white mt-1">Penentuan Kriteria & Pembobotan AHP Interaktif</h2>
+                        <p class="text-sm text-slate-400 mt-1">Kriteria, atribut Benefit/Cost, dan matriks perbandingan default diselaraskan 100% dengan dataset.</p>
+                    </div>
+                    <button id="reset-ahp-default-btn" class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold shadow-lg shadow-indigo-500/20 transition flex items-center gap-2 self-start md:self-auto">
+                        <i class="fa-solid fa-rotate-left"></i>
+                        <span>Reset ke Matriks Default Dataset</span>
+                    </button>
+                </div>
+
+                <!-- Tabel Spesifikasi 5 Kriteria -->
+                <div class="glass-card rounded-2xl p-5 overflow-x-auto">
+                    <h3 class="text-sm font-bold text-white uppercase tracking-wider mb-3 flex items-center gap-2">
+                        <i class="fa-solid fa-list-check text-cyan-400"></i>
+                        <span>Spesifikasi 5 Kriteria Evaluasi SIPSN</span>
+                    </h3>
+                    <table class="w-full text-left border-collapse text-xs sm:text-sm">
+                        <thead>
+                            <tr class="bg-navy-950 text-slate-300 border-b border-slate-800 font-mono text-xs uppercase">
+                                <th class="py-3 px-4">Kode</th>
+                                <th class="py-3 px-4">Nama Kriteria</th>
+                                <th class="py-3 px-4">Satuan / Skala</th>
+                                <th class="py-3 px-4 text-center">Atribut</th>
+                                <th class="py-3 px-4 text-right">Bobot AHP ($w_j$)</th>
+                                <th class="py-3 px-4">Keterangan Logika Prioritas</th>
+                            </tr>
+                        </thead>
+                        <tbody id="criteria-spec-body" class="divide-y divide-slate-800/70">
+                            <!-- Diisi dinamis JS -->
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Matriks Perbandingan Berpasangan & Hasil Eigenvector -->
+                <div class="grid grid-cols-1 xl:grid-cols-3 gap-6">
+                    <div class="glass-card rounded-2xl p-5 xl:col-span-2 overflow-x-auto">
+                        <div class="flex items-center justify-between mb-3">
+                            <h3 class="text-base font-bold text-white">Matriks Perbandingan Berpasangan ($5 \times 5$)</h3>
+                            <span class="text-xs font-mono text-cyan-400">Edit segitiga atas (otomatis resiprokal)</span>
+                        </div>
+                        <table class="w-full text-center border-collapse text-xs sm:text-sm font-mono">
+                            <thead>
+                                <tr class="bg-navy-950 text-cyan-300 border-b border-slate-700">
+                                    <th class="p-3 text-left">Kriteria</th>
+                                    <th class="p-3">C1</th>
+                                    <th class="p-3">C2</th>
+                                    <th class="p-3">C3</th>
+                                    <th class="p-3">C4</th>
+                                    <th class="p-3">C5</th>
+                                </tr>
+                            </thead>
+                            <tbody id="ahp-matrix-body" class="divide-y divide-slate-800">
+                            </tbody>
+                            <tfoot>
+                                <tr id="ahp-col-sums" class="bg-navy-950/90 font-bold text-emerald-400 border-t border-slate-700">
+                                </tr>
+                            </tfoot>
+                        </table>
+                    </div>
+
+                    <!-- Hasil Eigenvector & Consistency Ratio -->
+                    <div class="glass-card rounded-2xl p-5 flex flex-col justify-between space-y-5">
+                        <div>
+                            <h3 class="text-base font-bold text-white mb-3">Eigenvector Bobot Prioritas ($W$)</h3>
+                            <div id="ahp-weights-bars" class="space-y-3">
+                            </div>
+                        </div>
+
+                        <div id="ahp-cr-panel" class="p-4 rounded-xl bg-navy-950/90 border border-emerald-500/40 space-y-2.5">
+                            <div class="flex items-center justify-between">
+                                <span class="text-xs font-bold uppercase text-slate-300">Validasi Konsistensi</span>
+                                <span id="ahp-status-badge" class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-500/20 text-emerald-400">
+                                    KONSISTEN
+                                </span>
+                            </div>
+                            <div class="grid grid-cols-3 gap-2 text-center font-mono">
+                                <div class="p-2 rounded-lg bg-navy-900">
+                                    <div class="text-[10px] text-slate-400">$\lambda_{\max}$</div>
+                                    <div id="ahp-lambda" class="text-sm font-bold text-white">5.0749</div>
+                                </div>
+                                <div class="p-2 rounded-lg bg-navy-900">
+                                    <div class="text-[10px] text-slate-400">CI ($RI=1.12$)</div>
+                                    <div id="ahp-ci" class="text-sm font-bold text-cyan-400">0.0187</div>
+                                </div>
+                                <div class="p-2 rounded-lg bg-navy-900">
+                                    <div class="text-[10px] text-slate-400">CR (&le; 0.10)</div>
+                                    <div id="ahp-cr" class="text-sm font-bold text-emerald-400">0.0167</div>
+                                </div>
+                            </div>
+                            <p id="ahp-cr-note" class="text-[11px] text-emerald-300 leading-relaxed">
+                                Matriks konsisten ($CR = 0.0167 \le 0.10$). Bobot tersimpan otomatis ke IndexedDB.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- =====================================================================
+                 SECTION 4: INPUT DATA MANUAL & MANAJEMEN DATABASE (INDEXEDDB)
+            ====================================================================== -->
+            <section id="input-database" class="scroll-mt-20 space-y-6">
+                <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-cyan-500/20 pb-4">
+                    <div>
+                        <span class="text-xs font-mono uppercase tracking-widest text-emerald-400">Penyimpanan Persisten Client-Side</span>
+                        <h2 class="text-2xl sm:text-3xl font-bold text-white mt-1">Input Manual Data Daerah & Database SIPSN</h2>
+                        <p class="text-sm text-slate-400 mt-1">Database dimulai kosong (0 data). Tambahkan data daerah secara manual atau impor file Excel (.xls/.xlsx), CSV, maupun JSON.</p>
+                    </div>
+                    <div class="flex flex-wrap gap-2">
+                        <button id="add-sample-row-btn" class="px-3.5 py-2 rounded-xl bg-navy-800 hover:bg-navy-700 border border-cyan-500/30 text-cyan-300 text-xs font-semibold transition flex items-center gap-1.5">
+                            <i class="fa-solid fa-wand-magic-sparkles"></i>
+                            <span>+ Tambah 1 Contoh Uji</span>
+                        </button>
+                        <label class="px-3.5 py-2 rounded-xl bg-navy-800 hover:bg-navy-700 border border-indigo-500/40 text-indigo-300 text-xs font-semibold transition flex items-center gap-1.5 cursor-pointer">
+                            <i class="fa-solid fa-file-excel text-emerald-400"></i>
+                            <span>Impor XLS / XLSX / CSV / JSON</span>
+                            <input type="file" id="import-file-input" accept=".xls,.xlsx,.csv,.json" class="hidden">
+                        </label>
+                        <button id="export-json-btn" class="px-3.5 py-2 rounded-xl bg-navy-800 hover:bg-navy-700 border border-emerald-500/30 text-emerald-300 text-xs font-semibold transition flex items-center gap-1.5">
+                            <i class="fa-solid fa-download"></i>
+                            <span>Backup JSON</span>
+                        </button>
+                        <button id="clear-db-btn" class="px-3.5 py-2 rounded-xl bg-rose-950/80 hover:bg-rose-900 border border-rose-500/40 text-rose-300 text-xs font-semibold transition flex items-center gap-1.5">
+                            <i class="fa-solid fa-trash-can"></i>
+                            <span>Hapus Semua Data</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Form Input / Edit Data Daerah -->
+                <div class="glass-card rounded-2xl p-6 border-t-2 border-t-cyan-400">
+                    <div class="flex items-center justify-between mb-4">
+                        <h3 id="form-title" class="text-base font-bold text-white flex items-center gap-2">
+                            <i class="fa-solid fa-pen-to-square text-cyan-400"></i>
+                            <span>Form Tambah Data Kabupaten / Kota</span>
+                        </h3>
+                        <span id="edit-mode-badge" class="hidden px-3 py-1 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/40 text-xs font-mono">
+                            Mode Edit Aktif
+                        </span>
+                    </div>
+
+                    <form id="alternatif-form" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                        <input type="hidden" id="editing-id" value="">
+
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-300 mb-1.5">Kode Alternatif *</label>
+                            <input type="text" id="input-kode" required placeholder="Contoh: A1" class="w-full px-3.5 py-2.5 rounded-xl bg-navy-950 border border-slate-700 focus:border-cyan-400 focus:outline-none text-sm font-mono text-cyan-300">
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-300 mb-1.5">Provinsi (38 Provinsi) *</label>
+                            <select id="input-provinsi" required class="w-full px-3.5 py-2.5 rounded-xl bg-navy-950 border border-slate-700 focus:border-cyan-400 focus:outline-none text-sm text-white">
+                                <option value="">-- Pilih Provinsi --</option>
+                            </select>
+                        </div>
+
+                        <div class="sm:col-span-2">
+                            <label class="block text-xs font-semibold text-slate-300 mb-1.5">Nama Kabupaten / Kota *</label>
+                            <input type="text" id="input-kabkota" required placeholder="Contoh: Kab. Tangerang / Kota Surabaya" class="w-full px-3.5 py-2.5 rounded-xl bg-navy-950 border border-slate-700 focus:border-cyan-400 focus:outline-none text-sm text-white">
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-300 mb-1.5">
+                                C1: Timbulan Sampah (Ton/Hari) *
+                                <span class="text-[10px] text-emerald-400 font-mono ml-1">[Benefit]</span>
+                            </label>
+                            <input type="number" step="any" min="0.01" id="input-c1" required placeholder="Misal: 1450.5" class="w-full px-3.5 py-2.5 rounded-xl bg-navy-950 border border-slate-700 focus:border-cyan-400 focus:outline-none text-sm font-mono text-white">
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-300 mb-1.5">
+                                C2: % Belum Terkelola (0–100%) *
+                                <span class="text-[10px] text-emerald-400 font-mono ml-1">[Benefit]</span>
+                            </label>
+                            <input type="number" step="any" min="0" max="100" id="input-c2" required placeholder="Misal: 68.5" class="w-full px-3.5 py-2.5 rounded-xl bg-navy-950 border border-slate-700 focus:border-cyan-400 focus:outline-none text-sm font-mono text-white">
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-300 mb-1.5">
+                                C3: Jumlah BSU Aktif (Unit) *
+                                <span class="text-[10px] text-rose-400 font-mono ml-1">[Cost]</span>
+                            </label>
+                            <input type="number" step="1" min="0" id="input-c3" required placeholder="Misal: 12" class="w-full px-3.5 py-2.5 rounded-xl bg-navy-950 border border-slate-700 focus:border-cyan-400 focus:outline-none text-sm font-mono text-white">
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-300 mb-1.5">
+                                C4: Jumlah BSI Aktif (Unit) *
+                                <span class="text-[10px] text-rose-400 font-mono ml-1">[Cost]</span>
+                            </label>
+                            <input type="number" step="1" min="0" id="input-c4" required placeholder="Misal: 1" class="w-full px-3.5 py-2.5 rounded-xl bg-navy-950 border border-slate-700 focus:border-cyan-400 focus:outline-none text-sm font-mono text-white">
+                        </div>
+
+                        <div class="sm:col-span-2 lg:col-span-3">
+                            <label class="block text-xs font-semibold text-slate-300 mb-1.5">
+                                C5: Status Regulasi RIPS (Skor 1–5) *
+                                <span class="text-[10px] text-emerald-400 font-mono ml-1">[Benefit]</span>
+                            </label>
+                            <select id="input-c5" required class="w-full px-3.5 py-2.5 rounded-xl bg-navy-950 border border-slate-700 focus:border-cyan-400 focus:outline-none text-sm text-white">
+                                <option value="1">1 — Tidak Ada RIPS</option>
+                                <option value="2">2 — Dalam Rencana Penyusunan</option>
+                                <option value="3">3 — Draft RIPS Belum Disahkan</option>
+                                <option value="4">4 — Ada Dokumen RIPS Belum Disahkan</option>
+                                <option value="5" selected>5 — Ada RIPS dan Sudah Disahkan</option>
+                            </select>
+                        </div>
+
+                        <div class="flex items-end gap-2">
+                            <button type="submit" id="submit-alternatif-btn" class="w-full py-2.5 px-4 rounded-xl bg-gradient-to-r from-cyan-500 to-emerald-500 hover:from-cyan-400 hover:to-emerald-400 text-navy-950 font-bold text-sm shadow-lg shadow-cyan-500/20 transition flex items-center justify-center gap-2">
+                                <i class="fa-solid fa-floppy-disk"></i>
+                                <span id="submit-btn-text">Simpan ke DB</span>
+                            </button>
+                            <button type="button" id="cancel-edit-btn" class="hidden py-2.5 px-3.5 rounded-xl bg-navy-800 hover:bg-navy-700 border border-slate-600 text-slate-300 text-xs font-semibold">
+                                Batal
+                            </button>
+                        </div>
+                    </form>
+
+                    <div class="mt-4 pt-3 border-t border-slate-800/80 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-400">
+                        <span>Format kolom Excel (.xls/.xlsx) &amp; CSV yang didukung: <code class="text-cyan-300 font-mono">Kode, Provinsi, KabKota, C1, C2, C3, C4, C5</code></span>
+                        <div class="flex items-center gap-3">
+                            <button type="button" id="download-template-xls-btn" class="text-emerald-400 hover:text-emerald-300 underline font-mono">
+                                <i class="fa-solid fa-file-excel mr-1"></i>Unduh Template XLS
+                            </button>
+                            <button type="button" id="download-template-csv-btn" class="text-cyan-400 hover:text-cyan-300 underline font-mono">
+                                <i class="fa-solid fa-file-arrow-down mr-1"></i>Unduh Template CSV
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tabel Data Tersimpan di Database -->
+                <div class="glass-card rounded-2xl p-5">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+                        <h3 class="text-base font-bold text-white flex items-center gap-2">
+                            <i class="fa-solid fa-server text-emerald-400"></i>
+                            <span>Data Daerah Tersimpan di Database (<span id="db-table-count" class="text-cyan-400 font-mono">0</span> Entri)</span>
+                        </h3>
+                        <div class="relative w-full sm:w-72">
+                            <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
+                            <input type="text" id="db-search-input" placeholder="Cari kode, kab/kota, provinsi..." class="w-full pl-9 pr-3 py-2 rounded-xl bg-navy-950 border border-slate-700 focus:border-cyan-400 focus:outline-none text-xs text-white">
+                        </div>
+                    </div>
+
+                    <div class="overflow-x-auto rounded-xl border border-slate-800">
+                        <table class="w-full text-left border-collapse text-xs sm:text-sm">
+                            <thead>
+                                <tr class="bg-navy-950 text-slate-300 border-b border-slate-800 font-mono text-xs uppercase">
+                                    <th class="py-3 px-4">Kode</th>
+                                    <th class="py-3 px-4">Kabupaten / Kota</th>
+                                    <th class="py-3 px-4">Provinsi</th>
+                                    <th class="py-3 px-4 text-right text-emerald-300">C1 (Ton/Hr)</th>
+                                    <th class="py-3 px-4 text-right text-emerald-300">C2 (%)</th>
+                                    <th class="py-3 px-4 text-right text-rose-300">C3 (BSU)</th>
+                                    <th class="py-3 px-4 text-right text-rose-300">C4 (BSI)</th>
+                                    <th class="py-3 px-4 text-center text-cyan-300">C5 (RIPS)</th>
+                                    <th class="py-3 px-4 text-center">Aksi</th>
+                                </tr>
+                            </thead>
+                            <tbody id="db-records-body" class="divide-y divide-slate-800/70">
+                                <!-- Diisi dinamis JS -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- =====================================================================
+                 SECTION 5: TAHAPAN PERHITUNGAN TOPSIS STEP-BY-STEP
+            ====================================================================== -->
+            <section id="tahapan-topsis" class="scroll-mt-20 space-y-6">
+                <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-cyan-500/20 pb-4">
+                    <div>
+                        <span class="text-xs font-mono uppercase tracking-widest text-indigo-400">Transparansi Komputasi Otomatis</span>
+                        <h2 class="text-2xl sm:text-3xl font-bold text-white mt-1">Tahapan Perhitungan TOPSIS (Step-by-Step)</h2>
+                        <p class="text-sm text-slate-400 mt-1">Dihitung otomatis secara real-time dari data yang tersimpan di database.</p>
+                    </div>
+                    <div class="flex flex-wrap gap-1.5 bg-navy-950 p-1.5 rounded-xl border border-slate-800">
+                        <button data-step-tab="norm-r" class="topsis-tab-btn active px-3 py-1.5 rounded-lg text-xs font-semibold bg-cyan-500 text-navy-950 transition">
+                            1. Matriks R
+                        </button>
+                        <button data-step-tab="weighted-y" class="topsis-tab-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-300 hover:text-white transition">
+                            2. Terbobot Y
+                        </button>
+                        <button data-step-tab="distance-d" class="topsis-tab-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-300 hover:text-white transition">
+                            3. Jarak D+ & D-
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Pembagi Euclidean & Solusi Ideal Positif / Negatif -->
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+                    <div class="glass-card rounded-2xl p-4 border-l-4 border-l-cyan-400">
+                        <div class="text-xs font-bold uppercase text-cyan-400 mb-2">
+                            Pembagi Normalisasi ($\sqrt{\sum x_{ij}^2}$)
+                        </div>
+                        <div id="topsis-divisors-box" class="grid grid-cols-5 gap-1.5 text-center font-mono text-[11px]">
+                            <div class="p-2 rounded bg-navy-950 text-slate-500 col-span-5">Menunggu input data...</div>
+                        </div>
+                    </div>
+
+                    <div class="glass-card rounded-2xl p-4 border-l-4 border-l-emerald-400">
+                        <div class="text-xs font-bold uppercase text-emerald-400 mb-2">
+                            Solusi Ideal Positif ($A^+$)
+                        </div>
+                        <div id="topsis-ideal-pos-box" class="grid grid-cols-5 gap-1.5 text-center font-mono text-[11px]">
+                            <div class="p-2 rounded bg-navy-950 text-slate-500 col-span-5">Menunggu input data...</div>
+                        </div>
+                    </div>
+
+                    <div class="glass-card rounded-2xl p-4 border-l-4 border-l-rose-400">
+                        <div class="text-xs font-bold uppercase text-rose-400 mb-2">
+                            Solusi Ideal Negatif ($A^-$)
+                        </div>
+                        <div id="topsis-ideal-neg-box" class="grid grid-cols-5 gap-1.5 text-center font-mono text-[11px]">
+                            <div class="p-2 rounded bg-navy-950 text-slate-500 col-span-5">Menunggu input data...</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tabel Matriks TOPSIS -->
+                <div class="glass-card rounded-2xl p-5">
+                    <h3 id="topsis-matrix-heading" class="text-base font-bold text-white mb-3">
+                        1. Matriks Keputusan Ternormalisasi ($R$)
+                    </h3>
+                    <div class="overflow-x-auto rounded-xl border border-slate-800">
+                        <table class="w-full text-left border-collapse text-xs sm:text-sm font-mono">
+                            <thead id="topsis-matrix-thead" class="bg-navy-950 text-slate-300 border-b border-slate-800 text-xs">
+                            </thead>
+                            <tbody id="topsis-matrix-tbody" class="divide-y divide-slate-800/70">
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- =====================================================================
+                 SECTION 6: HASIL AKHIR PERANGKINGAN TOPSIS & KATEGORI PRIORITAS
+            ====================================================================== -->
+            <section id="hasil-perangkingan" class="scroll-mt-20 space-y-6 pb-12">
+                <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-cyan-500/20 pb-4">
+                    <div>
+                        <span class="text-xs font-mono uppercase tracking-widest text-amber-400">Keputusan Akhir Otomatis</span>
+                        <h2 class="text-2xl sm:text-3xl font-bold text-white mt-1">Hasil Perangkingan TOPSIS & Kategori Prioritas</h2>
+                        <p class="text-sm text-slate-400 mt-1">Diurutkan otomatis dari skor preferensi ($C_i$) tertinggi ke terendah.</p>
+                    </div>
+                    <button id="export-ranking-csv-btn" class="px-4 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-navy-950 font-bold text-xs sm:text-sm shadow-lg shadow-emerald-500/20 transition flex items-center gap-2 self-start md:self-auto">
+                        <i class="fa-solid fa-file-csv text-base"></i>
+                        <span>Ekspor Hasil Perangkingan (CSV)</span>
+                    </button>
+                </div>
+
+                <!-- Aturan Klasifikasi Kategori Prioritas (Transparan sesuai dataset) -->
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <div class="glass-card rounded-2xl p-4 border-l-4 border-l-rose-500 flex items-center justify-between">
+                        <div>
+                            <span class="text-xs font-bold uppercase text-rose-400">Prioritas Utama</span>
+                            <p class="text-[11px] text-slate-300 mt-0.5">Skor $C_i \ge 0.5171$ (Intervensi Mendesak)</p>
+                        </div>
+                        <span id="stat-cat-utama" class="text-2xl font-extrabold font-mono text-white">0</span>
+                    </div>
+
+                    <div class="glass-card rounded-2xl p-4 border-l-4 border-l-amber-500 flex items-center justify-between">
+                        <div>
+                            <span class="text-xs font-bold uppercase text-amber-400">Prioritas Menengah</span>
+                            <p class="text-[11px] text-slate-300 mt-0.5">Skor $0.4708 \le C_i < 0.5171$ (Penguatan Kapasitas)</p>
+                        </div>
+                        <span id="stat-cat-menengah" class="text-2xl font-extrabold font-mono text-white">0</span>
+                    </div>
+
+                    <div class="glass-card rounded-2xl p-4 border-l-4 border-l-emerald-500 flex items-center justify-between">
+                        <div>
+                            <span class="text-xs font-bold uppercase text-emerald-400">Prioritas Lanjutan</span>
+                            <p class="text-[11px] text-slate-300 mt-0.5">Skor $C_i < 0.4708$ (Pemeliharaan & Kemitraan)</p>
+                        </div>
+                        <span id="stat-cat-lanjutan" class="text-2xl font-extrabold font-mono text-white">0</span>
+                    </div>
+                </div>
+
+                <!-- Visualisasi Grafik Chart.js -->
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                    <div class="glass-card rounded-2xl p-5 lg:col-span-2">
+                        <h3 class="text-base font-bold text-white mb-3">Grafik Skor Preferensi TOPSIS ($C_i$) — Top 15 Daerah</h3>
+                        <div class="relative h-72 w-full">
+                            <canvas id="rankingBarChart"></canvas>
+                        </div>
+                    </div>
+
+                    <div class="glass-card rounded-2xl p-5 flex flex-col justify-between">
+                        <div>
+                            <h3 class="text-base font-bold text-white mb-3">Proporsi Kategori Prioritas</h3>
+                            <div class="relative h-52 w-full">
+                                <canvas id="categoryDoughnutChart"></canvas>
+                            </div>
+                        </div>
+                        <div class="mt-4 p-3 rounded-xl bg-navy-950/90 border border-cyan-500/20 text-xs">
+                            <span class="text-slate-400 block">Peringkat #1 Saat Ini:</span>
+                            <span id="top-rank-summary" class="font-bold text-cyan-300 text-sm mt-0.5 block">Belum ada data diinput</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tabel Hasil Perangkingan Lengkap -->
+                <div class="glass-card rounded-2xl p-5">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+                        <div class="relative flex-1 max-w-md">
+                            <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm"></i>
+                            <input type="text" id="ranking-search-input" placeholder="Cari peringkat, nama daerah, atau provinsi..." class="w-full pl-10 pr-4 py-2 rounded-xl bg-navy-950 border border-slate-700 focus:border-cyan-400 focus:outline-none text-sm text-white">
+                        </div>
+                        <select id="ranking-cat-filter" class="px-3.5 py-2 rounded-xl bg-navy-950 border border-slate-700 focus:border-cyan-400 focus:outline-none text-xs sm:text-sm text-slate-200">
+                            <option value="ALL">Semua Kategori Prioritas</option>
+                            <option value="Prioritas Utama">Prioritas Utama</option>
+                            <option value="Prioritas Menengah">Prioritas Menengah</option>
+                            <option value="Prioritas Lanjutan">Prioritas Lanjutan</option>
+                        </select>
+                    </div>
+
+                    <div class="overflow-x-auto rounded-xl border border-slate-800">
+                        <table class="w-full text-left border-collapse text-xs sm:text-sm">
+                            <thead>
+                                <tr class="bg-navy-950 text-slate-300 border-b border-slate-800 font-mono text-xs uppercase">
+                                    <th class="py-3.5 px-4 text-center">Peringkat</th>
+                                    <th class="py-3.5 px-4">Kode</th>
+                                    <th class="py-3.5 px-4">Kabupaten / Kota</th>
+                                    <th class="py-3.5 px-4">Provinsi</th>
+                                    <th class="py-3.5 px-4 text-right">C1</th>
+                                    <th class="py-3.5 px-4 text-right">C2</th>
+                                    <th class="py-3.5 px-4 text-right">C3</th>
+                                    <th class="py-3.5 px-4 text-right">C4</th>
+                                    <th class="py-3.5 px-4 text-center">C5</th>
+                                    <th class="py-3.5 px-4 text-right text-rose-300">D+</th>
+                                    <th class="py-3.5 px-4 text-right text-emerald-300">D-</th>
+                                    <th class="py-3.5 px-4 text-right text-cyan-400">Nilai Ci</th>
+                                    <th class="py-3.5 px-4 text-center">Kategori Prioritas</th>
+                                </tr>
+                            </thead>
+                            <tbody id="ranking-results-body" class="divide-y divide-slate-800/70">
+                                <!-- Diisi dinamis JS -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <footer class="pt-6 border-t border-slate-800/80 text-center text-xs text-slate-500">
+                    <p>Sistem Pendukung Keputusan Penentuan Prioritas Pengembangan Bank Sampah Daerah di Indonesia (AHP-TOPSIS)</p>
+                    <p class="mt-1">Database Lokal Persisten (IndexedDB) • Standar Kriteria & Bobot Dataset SIPSN</p>
+                </footer>
+            </section>
+        </main>
+    </div>
+
+    <!-- =========================================================================
+         JAVASCRIPT ENGINE: INDEXEDDB DATABASE + REAL-TIME AHP & TOPSIS SOLVER
+    ========================================================================== -->
+    <script>
+        /**
+         * 1. DEFINISI KRITERIA & MATRIKS DEFAULT SESUAI FIX DATASET SPK SAMPAH
+         */
+        const CRITERIA_CONFIG = [
+            {
+                id: 'C1',
+                name: 'Timbulan Sampah',
+                unit: 'Ton/Hari',
+                type: 'benefit',
+                desc: 'Semakin tinggi volume timbulan sampah harian, semakin mendesak kebutuhan infrastruktur bank sampah.'
+            },
+            {
+                id: 'C2',
+                name: '% Sampah Belum Terkelola',
+                unit: '%',
+                type: 'benefit',
+                desc: 'Semakin besar persentase sampah belum terkelola, semakin tinggi urgensi intervensi pengurangan sampah.'
+            },
+            {
+                id: 'C3',
+                name: 'Jumlah BSU Aktif',
+                unit: 'Unit',
+                type: 'cost',
+                desc: 'Atribut Cost: Daerah dengan jumlah Bank Sampah Unit (BSU) sedikit justru lebih diprioritaskan.'
+            },
+            {
+                id: 'C4',
+                name: 'Jumlah BSI Aktif',
+                unit: 'Unit',
+                type: 'cost',
+                desc: 'Atribut Cost: Daerah yang belum memiliki/minim Bank Sampah Induk (BSI) diprioritaskan untuk dibangun.'
+            },
+            {
+                id: 'C5',
+                name: 'Status Regulasi RIPS',
+                unit: 'Skor 1–5',
+                type: 'benefit',
+                desc: 'Kesiapan regulasi daerah (1=Tidak Ada, 2=Dalam Rencana, 3=Draft, 4=Ada Blm Disahkan, 5=Sudah Disahkan).'
+            }
+        ];
+
+        const RIPS_LABELS = {
+            1: '1 - Tidak Ada',
+            2: '2 - Dalam Rencana',
+            3: '3 - Draft Belum Disahkan',
+            4: '4 - Ada Belum Disahkan',
+            5: '5 - Ada & Sudah Disahkan'
+        };
+
+        // Matriks Perbandingan Berpasangan Default persis sesuai dataset:
+        // Menghasilkan Bobot: C1=0.3422, C2=0.2291, C3=0.1802, C4=0.0891, C5=0.1595 | Lambda_max=5.0749 | CI=0.0187 | CR=0.0167
+        const DEFAULT_AHP_MATRIX = [
+            [1,   2,   2,   3,   2],
+            [0.5, 1,   1,   3,   2],
+            [0.5, 1,   1,   2,   1],
+            [1/3, 1/3, 0.5, 1,   0.5],
+            [0.5, 0.5, 1,   2,   1]
+        ];
+
+        const SAATY_OPTIONS = [
+            { val: 1/9, label: '1/9' }, { val: 1/8, label: '1/8' }, { val: 1/7, label: '1/7' },
+            { val: 1/6, label: '1/6' }, { val: 1/5, label: '1/5' }, { val: 1/4, label: '1/4' },
+            { val: 1/3, label: '1/3' }, { val: 1/2, label: '1/2' }, { val: 1,   label: '1' },
+            { val: 2,   label: '2' },   { val: 3,   label: '3' },   { val: 4,   label: '4' },
+            { val: 5,   label: '5' },   { val: 6,   label: '6' },   { val: 7,   label: '7' },
+            { val: 8,   label: '8' },   { val: 9,   label: '9' }
+        ];
+
+        const PROVINCES_38 = [
+            "Aceh", "Sumatera Utara", "Sumatera Barat", "Riau", "Jambi", "Sumatera Selatan",
+            "Bengkulu", "Lampung", "Kep. Bangka Belitung", "Kepulauan Riau", "DKI Jakarta",
+            "Jawa Barat", "Jawa Tengah", "DI Yogyakarta", "Jawa Timur", "Banten", "Bali",
+            "Nusa Tenggara Barat", "Nusa Tenggara Timur", "Kalimantan Barat", "Kalimantan Tengah",
+            "Kalimantan Selatan", "Kalimantan Timur", "Kalimantan Utara", "Sulawesi Utara",
+            "Sulawesi Tengah", "Sulawesi Selatan", "Sulawesi Tenggara", "Gorontalo", "Sulawesi Barat",
+            "Maluku", "Maluku Utara", "Papua", "Papua Barat", "Papua Selatan", "Papua Tengah",
+            "Papua Pegunungan", "Papua Barat Daya"
+        ];
+
+        const SAATY_RI = { 1: 0, 2: 0, 3: 0.58, 4: 0.90, 5: 1.12, 6: 1.24, 7: 1.32, 8: 1.41, 9: 1.45 };
+
+        /**
+         * 2. MODUL DATABASE PERSISTEN CLIENT-SIDE (IndexedDB + LocalStorage Fallback)
+         */
+        class SPKDatabase {
+            constructor() {
+                this.dbName = 'SPK_BankSampah_DB';
+                this.dbVersion = 1;
+                this.db = null;
+                this.useFallback = false;
+            }
+
+            async init() {
+                return new Promise((resolve) => {
+                    if (!window.indexedDB) {
+                        this.useFallback = true;
+                        resolve(false);
+                        return;
+                    }
+                    const request = indexedDB.open(this.dbName, this.dbVersion);
+
+                    request.onupgradeneeded = (event) => {
+                        const db = event.target.result;
+                        if (!db.objectStoreNames.contains('alternatif')) {
+                            db.createObjectStore('alternatif', { keyPath: 'id' });
+                        }
+                        if (!db.objectStoreNames.contains('ahp_config')) {
+                            db.createObjectStore('ahp_config', { keyPath: 'key' });
+                        }
+                    };
+
+                    request.onsuccess = (event) => {
+                        this.db = event.target.result;
+                        resolve(true);
+                    };
+
+                    request.onerror = () => {
+                        this.useFallback = true;
+                        resolve(false);
+                    };
+                });
+            }
+
+            async getAllAlternatif() {
+                if (this.useFallback) {
+                    const list = JSON.parse(localStorage.getItem('spk_bs_alternatif') || '[]');
+                    return list.sort(compareKodeNatural);
+                }
+                return new Promise((resolve) => {
+                    const tx = this.db.transaction('alternatif', 'readonly');
+                    const store = tx.objectStore('alternatif');
+                    const req = store.getAll();
+                    req.onsuccess = () => resolve((req.result || []).sort(compareKodeNatural));
+                    req.onerror = () => resolve([]);
+                });
+            }
+
+            async saveAlternatif(record) {
+                if (this.useFallback) {
+                    const list = await this.getAllAlternatif();
+                    const idx = list.findIndex(x => x.id === record.id);
+                    if (idx >= 0) list[idx] = record;
+                    else list.push(record);
+                    localStorage.setItem('spk_bs_alternatif', JSON.stringify(list));
+                    return;
+                }
+                return new Promise((resolve, reject) => {
+                    const tx = this.db.transaction('alternatif', 'readwrite');
+                    tx.objectStore('alternatif').put(record);
+                    tx.oncomplete = () => resolve();
+                    tx.onerror = (e) => reject(e);
+                });
+            }
+
+            async bulkSaveAlternatif(records) {
+                if (this.useFallback) {
+                    const list = await this.getAllAlternatif();
+                    records.forEach(rec => {
+                        const idx = list.findIndex(x => x.id === rec.id);
+                        if (idx >= 0) list[idx] = rec;
+                        else list.push(rec);
+                    });
+                    localStorage.setItem('spk_bs_alternatif', JSON.stringify(list));
+                    return;
+                }
+                return new Promise((resolve, reject) => {
+                    const tx = this.db.transaction('alternatif', 'readwrite');
+                    const store = tx.objectStore('alternatif');
+                    records.forEach(rec => store.put(rec));
+                    tx.oncomplete = () => resolve();
+                    tx.onerror = (e) => reject(e);
+                });
+            }
+
+            async deleteAlternatif(id) {
+                if (this.useFallback) {
+                    const list = (await this.getAllAlternatif()).filter(x => x.id !== id);
+                    localStorage.setItem('spk_bs_alternatif', JSON.stringify(list));
+                    return;
+                }
+                return new Promise((resolve, reject) => {
+                    const tx = this.db.transaction('alternatif', 'readwrite');
+                    tx.objectStore('alternatif').delete(id);
+                    tx.oncomplete = () => resolve();
+                    tx.onerror = (e) => reject(e);
+                });
+            }
+
+            async clearAllAlternatif() {
+                if (this.useFallback) {
+                    localStorage.removeItem('spk_bs_alternatif');
+                    return;
+                }
+                return new Promise((resolve, reject) => {
+                    const tx = this.db.transaction('alternatif', 'readwrite');
+                    tx.objectStore('alternatif').clear();
+                    tx.oncomplete = () => resolve();
+                    tx.onerror = (e) => reject(e);
+                });
+            }
+
+            async getAHPMatrix() {
+                if (this.useFallback) {
+                    const saved = localStorage.getItem('spk_bs_ahp_matrix');
+                    return saved ? JSON.parse(saved) : null;
+                }
+                return new Promise((resolve) => {
+                    const tx = this.db.transaction('ahp_config', 'readonly');
+                    const req = tx.objectStore('ahp_config').get('matrix');
+                    req.onsuccess = () => resolve(req.result ? req.result.value : null);
+                    req.onerror = () => resolve(null);
+                });
+            }
+
+            async saveAHPMatrix(matrix) {
+                if (this.useFallback) {
+                    localStorage.setItem('spk_bs_ahp_matrix', JSON.stringify(matrix));
+                    return;
+                }
+                return new Promise((resolve) => {
+                    const tx = this.db.transaction('ahp_config', 'readwrite');
+                    tx.objectStore('ahp_config').put({ key: 'matrix', value: matrix });
+                    tx.oncomplete = () => resolve();
+                });
+            }
+        }
+
+        const db = new SPKDatabase();
+
+        /**
+         * 3. STATE APLIKASI (KOSONG / 0 DATA DI AWAL)
+         */
+        let appState = {
+            ahpMatrix: JSON.parse(JSON.stringify(DEFAULT_AHP_MATRIX)),
+            ahpResult: null,
+            records: [], // Kosong saat pertama kali dibuka
+            topsisResult: null,
+            activeStepTab: 'norm-r',
+            dbSearch: '',
+            rankingSearch: '',
+            rankingCatFilter: 'ALL',
+            barChart: null,
+            doughnutChart: null
+        };
+
+        /**
+         * 4. ENGINE PERHITUNGAN AHP
+         */
+        function computeAHP(matrix) {
+            const n = matrix.length;
+            const colSums = Array(n).fill(0);
+            for (let j = 0; j < n; j++) {
+                for (let i = 0; i < n; i++) {
+                    colSums[j] += matrix[i][j];
+                }
+            }
+
+            const normMatrix = Array.from({ length: n }, () => Array(n).fill(0));
+            const weights = Array(n).fill(0);
+            for (let i = 0; i < n; i++) {
+                let rowSum = 0;
+                for (let j = 0; j < n; j++) {
+                    normMatrix[i][j] = matrix[i][j] / colSums[j];
+                    rowSum += normMatrix[i][j];
+                }
+                weights[i] = rowSum / n;
+            }
+
+            let lambdaMax = 0;
+            for (let i = 0; i < n; i++) {
+                let aw = 0;
+                for (let j = 0; j < n; j++) {
+                    aw += matrix[i][j] * weights[j];
+                }
+                lambdaMax += aw / weights[i];
+            }
+            lambdaMax /= n;
+
+            const ci = (lambdaMax - n) / (n - 1);
+            const ri = SAATY_RI[n] || 1.12;
+            const cr = ci / ri;
+
+            return {
+                colSums,
+                normMatrix,
+                weights,
+                lambdaMax,
+                ci,
+                ri,
+                cr,
+                isConsistent: cr <= 0.10
+            };
+        }
+
+        /**
+         * 5. ENGINE PERHITUNGAN TOPSIS OTOMATIS
+         */
+        function computeTOPSIS(records, weights) {
+            if (!records || records.length === 0) {
+                return {
+                    divisors: [0, 0, 0, 0, 0],
+                    idealPos: [0, 0, 0, 0, 0],
+                    idealNeg: [0, 0, 0, 0, 0],
+                    items: [],
+                    ranked: []
+                };
+            }
+
+            const keys = ['c1', 'c2', 'c3', 'c4', 'c5'];
+            // 1. Pembagi akar jumlah kuadrat per kriteria
+            const divisors = keys.map(k => {
+                const sumSq = records.reduce((acc, r) => acc + Math.pow(Number(r[k]) || 0, 2), 0);
+                return Math.sqrt(sumSq);
+            });
+
+            // 2. Normalisasi R & Terbobot Y
+            const items = records.map(rec => {
+                const r = keys.map((k, j) => (divisors[j] === 0 ? 0 : (Number(rec[k]) || 0) / divisors[j]));
+                const y = r.map((val, j) => val * weights[j]);
+                return { ...rec, r, y };
+            });
+
+            // 3. Solusi Ideal Positif (A+) & Negatif (A-)
+            const idealPos = Array(5).fill(0);
+            const idealNeg = Array(5).fill(0);
+
+            for (let j = 0; j < 5; j++) {
+                const colY = items.map(it => it.y[j]);
+                const maxY = Math.max(...colY);
+                const minY = Math.min(...colY);
+
+                if (CRITERIA_CONFIG[j].type === 'benefit') {
+                    idealPos[j] = maxY;
+                    idealNeg[j] = minY;
+                } else {
+                    // Cost (C3 BSU & C4 BSI): nilai terkecil adalah solusi ideal positif
+                    idealPos[j] = minY;
+                    idealNeg[j] = maxY;
+                }
+            }
+
+            // 4. Jarak D+, D- dan Nilai Preferensi Ci
+            const evaluated = items.map(it => {
+                let sumPos = 0;
+                let sumNeg = 0;
+                for (let j = 0; j < 5; j++) {
+                    sumPos += Math.pow(it.y[j] - idealPos[j], 2);
+                    sumNeg += Math.pow(it.y[j] - idealNeg[j], 2);
+                }
+                const dPos = Math.sqrt(sumPos);
+                const dNeg = Math.sqrt(sumNeg);
+                const ci = (dPos + dNeg) === 0 ? 0 : dNeg / (dNeg + dPos);
+
+                // Klasifikasi Kategori Prioritas sesuai dataset
+                let category = 'Prioritas Lanjutan';
+                if (ci >= 0.5171) category = 'Prioritas Utama';
+                else if (ci >= 0.4708) category = 'Prioritas Menengah';
+
+                return {
+                    ...it,
+                    dPos,
+                    dNeg,
+                    ci,
+                    category
+                };
+            });
+
+            // 5. Urutkan Peringkat 1..N berdasarkan Ci tertinggi
+            const ranked = [...evaluated]
+                .sort((a, b) => b.ci - a.ci)
+                .map((it, idx) => ({ ...it, rank: idx + 1 }));
+
+            // Gabungkan informasi rank ke urutan input awal
+            const rankMap = Object.fromEntries(ranked.map(r => [r.id, r]));
+            const itemsWithRank = items.map(it => rankMap[it.id]);
+
+            return {
+                divisors,
+                idealPos,
+                idealNeg,
+                items: itemsWithRank,
+                ranked
+            };
+        }
+
+        /**
+         * 6. UI HELPERS (TOAST, MODAL, FORMATTER)
+         */
+        function fmtNum(val, dec = 0) {
+            return Number(val || 0).toLocaleString('id-ID', {
+                minimumFractionDigits: dec,
+                maximumFractionDigits: dec
+            });
+        }
+
+        function formatSaatyLabel(val) {
+            const found = SAATY_OPTIONS.find(o => Math.abs(o.val - val) < 0.001);
+            return found ? found.label : val.toFixed(2);
+        }
+
+        function showToast(msg, type = 'success') {
+            const container = document.getElementById('toast-container');
+            const el = document.createElement('div');
+            const style = type === 'error'
+                ? 'bg-rose-950/95 border-rose-500/50 text-rose-200'
+                : type === 'warning'
+                ? 'bg-amber-950/95 border-amber-500/50 text-amber-200'
+                : 'bg-navy-800/95 border-cyan-500/50 text-cyan-200';
+
+            el.className = `pointer-events-auto px-4 py-3 rounded-xl border shadow-xl backdrop-blur-md text-xs font-medium flex items-center gap-2.5 transition-all duration-300 translate-y-2 opacity-0 ${style}`;
+            el.innerHTML = `<i class="fa-solid fa-circle-info"></i><span>${msg}</span>`;
+            container.appendChild(el);
+
+            requestAnimationFrame(() => el.classList.remove('translate-y-2', 'opacity-0'));
+            setTimeout(() => {
+                el.classList.add('translate-y-2', 'opacity-0');
+                setTimeout(() => el.remove(), 300);
+            }, 3200);
+        }
+
+        function openConfirmModal(title, message, onConfirm) {
+            const modal = document.getElementById('confirm-modal');
+            document.getElementById('confirm-modal-title').textContent = title;
+            document.getElementById('confirm-modal-message').textContent = message;
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+
+            const close = () => {
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
+            };
+
+            document.getElementById('confirm-modal-cancel').onclick = close;
+            document.getElementById('confirm-modal-ok').onclick = () => {
+                close();
+                onConfirm();
+            };
+        }
+
+        function compareKodeNatural(a, b) {
+            const ka = String(a?.kode ?? '').trim();
+            const kb = String(b?.kode ?? '').trim();
+            const ma = ka.match(/^([A-Za-z]*)(\d+)(.*)$/);
+            const mb = kb.match(/^([A-Za-z]*)(\d+)(.*)$/);
+            if (ma && mb) {
+                const prefCmp = ma[1].localeCompare(mb[1], 'id', { sensitivity: 'base' });
+                if (prefCmp !== 0) return prefCmp;
+                const numDiff = parseInt(ma[2], 10) - parseInt(mb[2], 10);
+                if (numDiff !== 0) return numDiff;
+                return ma[3].localeCompare(mb[3], 'id', { sensitivity: 'base' });
+            }
+            return ka.localeCompare(kb, 'id', { numeric: true, sensitivity: 'base' });
+        }
+
+        function suggestNextCode() {
+            const nextNum = appState.records.length + 1;
+            let candidate = `A${nextNum}`;
+            const existingCodes = new Set(appState.records.map(r => r.kode.toUpperCase()));
+            let counter = nextNum;
+            while (existingCodes.has(candidate.toUpperCase())) {
+                counter++;
+                candidate = `A${counter}`;
+            }
+            return candidate;
+        }
+
+        /**
+         * 7. RENDER SECTIONS
+         */
+        function renderKPIAndDBStatus() {
+            const count = appState.records.length;
+            const dbLabel = db.useFallback ? 'LocalStorage' : 'IndexedDB';
+
+            document.getElementById('sidebar-db-type').textContent = `DB: ${dbLabel}`;
+            document.getElementById('sidebar-db-count').textContent = `${count} Data`;
+            document.getElementById('mobile-db-status').textContent = `${dbLabel} • ${count} Data`;
+            document.getElementById('hero-db-badge').textContent = `DB: ${dbLabel} Aktif (${count} Entri)`;
+            document.getElementById('db-table-count').textContent = count;
+
+            const totalTimbulan = appState.records.reduce((s, r) => s + Number(r.c1 || 0), 0);
+            const totalBelumTerkelola = appState.records.reduce((s, r) => s + (Number(r.c1 || 0) * (Number(r.c2 || 0) / 100)), 0);
+            const totalBSU = appState.records.reduce((s, r) => s + Number(r.c3 || 0), 0);
+            const totalBSI = appState.records.reduce((s, r) => s + Number(r.c4 || 0), 0);
+
+            document.getElementById('kpi-total-daerah').textContent = fmtNum(count);
+            document.getElementById('kpi-total-timbulan').textContent = fmtNum(totalTimbulan, 1);
+            document.getElementById('kpi-belum-terkelola').textContent = fmtNum(totalBelumTerkelola, 1);
+            document.getElementById('kpi-total-bs').textContent = `${fmtNum(totalBSU)} / ${fmtNum(totalBSI)}`;
+
+            const ahp = appState.ahpResult;
+            document.getElementById('kpi-cr-value').textContent = ahp.cr.toFixed(4);
+            document.getElementById('kpi-cr-value').className = `mt-3 text-2xl font-extrabold font-mono ${ahp.isConsistent ? 'text-emerald-400' : 'text-rose-400'}`;
+            document.getElementById('kpi-cr-status').textContent = ahp.isConsistent ? 'Konsisten (CR ≤ 0.10)' : 'Tidak Konsisten (> 0.10)';
+            document.getElementById('kpi-cr-status').className = `mt-1 text-[11px] ${ahp.isConsistent ? 'text-emerald-300' : 'text-rose-300'}`;
+        }
+
+        function renderAHP() {
+            const ahp = appState.ahpResult;
+
+            // 1. Tabel Spesifikasi 5 Kriteria
+            const specBody = document.getElementById('criteria-spec-body');
+            specBody.innerHTML = CRITERIA_CONFIG.map((c, idx) => {
+                const attrBadge = c.type === 'benefit'
+                    ? `<span class="px-2.5 py-0.5 rounded-full text-xs font-mono font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">Benefit</span>`
+                    : `<span class="px-2.5 py-0.5 rounded-full text-xs font-mono font-semibold bg-rose-500/20 text-rose-300 border border-rose-500/30">Cost</span>`;
+                return `
+                    <tr class="hover:bg-navy-800/40 transition">
+                        <td class="py-3 px-4 font-mono font-bold text-cyan-400">${c.id}</td>
+                        <td class="py-3 px-4 font-semibold text-white">${c.name}</td>
+                        <td class="py-3 px-4 font-mono text-xs text-slate-300">${c.unit}</td>
+                        <td class="py-3 px-4 text-center">${attrBadge}</td>
+                        <td class="py-3 px-4 text-right font-mono font-bold text-indigo-300">${ahp.weights[idx].toFixed(4)} (${(ahp.weights[idx] * 100).toFixed(2)}%)</td>
+                        <td class="py-3 px-4 text-xs text-slate-400">${c.desc}</td>
+                    </tr>
+                `;
+            }).join('');
+
+            // 2. Matriks Perbandingan Berpasangan
+            const tbody = document.getElementById('ahp-matrix-body');
+            tbody.innerHTML = '';
+
+            for (let i = 0; i < 5; i++) {
+                const tr = document.createElement('tr');
+                tr.className = 'hover:bg-navy-800/40 transition';
+                let html = `<td class="p-3 text-left font-bold text-cyan-300 bg-navy-950/60">${CRITERIA_CONFIG[i].id} <span class="hidden sm:inline text-[11px] font-normal text-slate-400">(${CRITERIA_CONFIG[i].name})</span></td>`;
+
+                for (let j = 0; j < 5; j++) {
+                    if (i === j) {
+                        html += `<td class="p-2.5 bg-navy-900/50 text-slate-500 font-bold">1</td>`;
+                    } else if (i < j) {
+                        const opts = SAATY_OPTIONS.map(o => {
+                            const sel = Math.abs(o.val - appState.ahpMatrix[i][j]) < 0.001 ? 'selected' : '';
+                            return `<option value="${o.val}" ${sel}>${o.label}</option>`;
+                        }).join('');
+                        html += `
+                            <td class="p-2">
+                                <select data-r="${i}" data-c="${j}" class="ahp-select w-full min-w-[64px] px-2 py-1.5 rounded-lg bg-navy-950 border border-cyan-500/40 text-cyan-300 font-bold focus:outline-none focus:border-emerald-400 cursor-pointer">
+                                    ${opts}
+                                </select>
+                            </td>`;
+                    } else {
+                        html += `<td class="p-2.5 bg-navy-950/30 text-slate-400">${formatSaatyLabel(appState.ahpMatrix[i][j])}</td>`;
+                    }
+                }
+                tr.innerHTML = html;
+                tbody.appendChild(tr);
+            }
+
+            document.getElementById('ahp-col-sums').innerHTML =
+                `<td class="p-3 text-left">Jumlah Kolom</td>` +
+                ahp.colSums.map(s => `<td class="p-3">${s.toFixed(4)}</td>`).join('');
+
+            // 3. Eigenvector Bars
+            const barsContainer = document.getElementById('ahp-weights-bars');
+            barsContainer.innerHTML = CRITERIA_CONFIG.map((c, idx) => {
+                const pct = (ahp.weights[idx] * 100).toFixed(2);
+                return `
+                    <div>
+                        <div class="flex justify-between text-xs mb-1">
+                            <span class="font-medium text-slate-200"><strong class="text-cyan-400 font-mono">${c.id}</strong> ${c.name}</span>
+                            <span class="font-mono font-bold text-emerald-400">${ahp.weights[idx].toFixed(4)} (${pct}%)</span>
+                        </div>
+                        <div class="w-full h-2 rounded-full bg-navy-950 overflow-hidden">
+                            <div class="h-full rounded-full bg-gradient-to-r from-cyan-500 via-indigo-500 to-emerald-500 transition-all duration-300" style="width: ${pct}%"></div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            // 4. Consistency Panel
+            document.getElementById('ahp-lambda').textContent = ahp.lambdaMax.toFixed(4);
+            document.getElementById('ahp-ci').textContent = ahp.ci.toFixed(4);
+            document.getElementById('ahp-cr').textContent = ahp.cr.toFixed(4);
+
+            const panel = document.getElementById('ahp-cr-panel');
+            const badge = document.getElementById('ahp-status-badge');
+            const note = document.getElementById('ahp-cr-note');
+            const sideBadge = document.getElementById('sidebar-cr-badge');
+
+            if (ahp.isConsistent) {
+                panel.className = 'p-4 rounded-xl bg-navy-950/90 border border-emerald-500/40 space-y-2.5';
+                badge.className = 'px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-500/20 text-emerald-400';
+                badge.textContent = 'KONSISTEN';
+                document.getElementById('ahp-cr').className = 'text-sm font-bold text-emerald-400';
+                note.className = 'text-[11px] text-emerald-300 leading-relaxed';
+                note.textContent = `Matriks konsisten (CR = ${ahp.cr.toFixed(4)} ≤ 0.10). Bobot tersimpan otomatis di database.`;
+                sideBadge.className = 'px-2 py-0.5 rounded-full font-mono font-semibold bg-emerald-500/20 text-emerald-400 border border-emerald-500/30';
+                sideBadge.textContent = `CR: ${ahp.cr.toFixed(4)}`;
+            } else {
+                panel.className = 'p-4 rounded-xl bg-navy-950/90 border border-rose-500/50 space-y-2.5';
+                badge.className = 'px-2.5 py-0.5 rounded-full text-xs font-bold bg-rose-500/20 text-rose-400';
+                badge.textContent = 'TIDAK KONSISTEN';
+                document.getElementById('ahp-cr').className = 'text-sm font-bold text-rose-400';
+                note.className = 'text-[11px] text-rose-300 leading-relaxed';
+                note.textContent = `Peringatan: CR = ${ahp.cr.toFixed(4)} (> 0.10). Perbaiki rasio perbandingan agar konsisten.`;
+                sideBadge.className = 'px-2 py-0.5 rounded-full font-mono font-semibold bg-rose-500/20 text-rose-400 border border-rose-500/30';
+                sideBadge.textContent = `CR: ${ahp.cr.toFixed(4)}`;
+            }
+
+            document.querySelectorAll('.ahp-select').forEach(sel => {
+                sel.addEventListener('change', async (e) => {
+                    const r = parseInt(e.target.dataset.r);
+                    const c = parseInt(e.target.dataset.c);
+                    const val = parseFloat(e.target.value);
+                    appState.ahpMatrix[r][c] = val;
+                    appState.ahpMatrix[c][r] = 1 / val;
+                    await db.saveAHPMatrix(appState.ahpMatrix);
+                    recalculateAndRenderAll();
+                    showToast('Matriks AHP diperbarui & disimpan ke database!');
+                });
+            });
+        }
+
+        function renderDatabaseTable() {
+            const tbody = document.getElementById('db-records-body');
+            const q = appState.dbSearch.toLowerCase();
+            const filtered = appState.records.filter(r =>
+                r.kode.toLowerCase().includes(q) ||
+                r.kabKota.toLowerCase().includes(q) ||
+                r.provinsi.toLowerCase().includes(q)
+            );
+
+            if (filtered.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="9" class="py-10 px-4 text-center text-slate-400">
+                            <div class="max-w-md mx-auto space-y-2">
+                                <i class="fa-solid fa-folder-open text-2xl text-cyan-400/70"></i>
+                                <p class="font-semibold text-slate-200">${appState.records.length === 0 ? 'Database Masih Kosong (0 Data)' : 'Tidak ada data yang cocok dengan pencarian'}</p>
+                                <p class="text-xs text-slate-400">Silakan isi form di atas untuk menambahkan data kabupaten/kota secara manual atau klik tombol "+ Tambah 1 Contoh Uji".</p>
+                            </div>
+                        </td>
+                    </tr>`;
+                return;
+            }
+
+            tbody.innerHTML = filtered.map(rec => `
+                <tr class="hover:bg-navy-800/50 transition">
+                    <td class="py-3 px-4 font-mono font-bold text-cyan-400">${rec.kode}</td>
+                    <td class="py-3 px-4 font-semibold text-white">${rec.kabKota}</td>
+                    <td class="py-3 px-4 text-xs text-slate-300">${rec.provinsi}</td>
+                    <td class="py-3 px-4 text-right font-mono text-slate-200">${fmtNum(rec.c1, 2)}</td>
+                    <td class="py-3 px-4 text-right font-mono text-amber-300">${fmtNum(rec.c2, 2)}%</td>
+                    <td class="py-3 px-4 text-right font-mono text-rose-300">${fmtNum(rec.c3)}</td>
+                    <td class="py-3 px-4 text-right font-mono text-rose-300">${fmtNum(rec.c4)}</td>
+                    <td class="py-3 px-4 text-center font-mono text-xs text-emerald-300">${RIPS_LABELS[rec.c5] || rec.c5}</td>
+                    <td class="py-3 px-4 text-center">
+                        <div class="inline-flex items-center gap-1.5">
+                            <button onclick="startEditRecord('${rec.id}')" title="Edit Data" class="p-1.5 rounded-lg bg-amber-500/15 hover:bg-amber-500/30 text-amber-300 border border-amber-500/30 transition">
+                                <i class="fa-solid fa-pen text-xs"></i>
+                            </button>
+                            <button onclick="confirmDeleteRecord('${rec.id}')" title="Hapus Data" class="p-1.5 rounded-lg bg-rose-500/15 hover:bg-rose-500/30 text-rose-300 border border-rose-500/30 transition">
+                                <i class="fa-solid fa-trash text-xs"></i>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function renderTOPSISSteps() {
+            const top = appState.topsisResult;
+            const divBox = document.getElementById('topsis-divisors-box');
+            const posBox = document.getElementById('topsis-ideal-pos-box');
+            const negBox = document.getElementById('topsis-ideal-neg-box');
+            const heading = document.getElementById('topsis-matrix-heading');
+            const thead = document.getElementById('topsis-matrix-thead');
+            const tbody = document.getElementById('topsis-matrix-tbody');
+
+            if (!top || top.items.length === 0) {
+                const emptyBox = `<div class="p-2 rounded bg-navy-950 text-slate-500 col-span-5">Belum ada data di database</div>`;
+                divBox.innerHTML = emptyBox;
+                posBox.innerHTML = emptyBox;
+                negBox.innerHTML = emptyBox;
+                thead.innerHTML = '';
+                tbody.innerHTML = `<tr><td class="py-8 text-center text-slate-400 font-sans">Input minimal 1 data daerah untuk melihat matriks perhitungan TOPSIS otomatis.</td></tr>`;
+                return;
+            }
+
+            divBox.innerHTML = CRITERIA_CONFIG.map((c, j) => `
+                <div class="p-2 rounded-lg bg-navy-950 border border-slate-800">
+                    <div class="text-[10px] text-slate-400">${c.id}</div>
+                    <div class="font-bold text-cyan-300 mt-0.5">${top.divisors[j].toFixed(2)}</div>
+                </div>
+            `).join('');
+
+            posBox.innerHTML = CRITERIA_CONFIG.map((c, j) => `
+                <div class="p-2 rounded-lg bg-navy-950 border border-emerald-500/20">
+                    <div class="text-[10px] text-slate-400">${c.id} (${c.type === 'benefit' ? 'Max' : 'Min'})</div>
+                    <div class="font-bold text-emerald-300 mt-0.5">${top.idealPos[j].toFixed(4)}</div>
+                </div>
+            `).join('');
+
+            negBox.innerHTML = CRITERIA_CONFIG.map((c, j) => `
+                <div class="p-2 rounded-lg bg-navy-950 border border-rose-500/20">
+                    <div class="text-[10px] text-slate-400">${c.id} (${c.type === 'benefit' ? 'Min' : 'Max'})</div>
+                    <div class="font-bold text-rose-300 mt-0.5">${top.idealNeg[j].toFixed(4)}</div>
+                </div>
+            `).join('');
+
+            if (appState.activeStepTab === 'norm-r') {
+                heading.textContent = '1. Matriks Keputusan Ternormalisasi (R)';
+                thead.innerHTML = `
+                    <tr>
+                        <th class="py-3 px-4">Kode</th>
+                        <th class="py-3 px-4 font-sans">Kabupaten / Kota</th>
+                        <th class="py-3 px-4 text-right">r1 (C1)</th>
+                        <th class="py-3 px-4 text-right">r2 (C2)</th>
+                        <th class="py-3 px-4 text-right">r3 (C3)</th>
+                        <th class="py-3 px-4 text-right">r4 (C4)</th>
+                        <th class="py-3 px-4 text-right">r5 (C5)</th>
+                    </tr>`;
+                tbody.innerHTML = top.items.map(it => `
+                    <tr class="hover:bg-navy-800/40">
+                        <td class="py-2.5 px-4 text-cyan-400 font-bold">${it.kode}</td>
+                        <td class="py-2.5 px-4 font-sans text-white">${it.kabKota}</td>
+                        ${it.r.map(v => `<td class="py-2.5 px-4 text-right text-slate-200">${v.toFixed(5)}</td>`).join('')}
+                    </tr>
+                `).join('');
+            } else if (appState.activeStepTab === 'weighted-y') {
+                heading.textContent = '2. Matriks Ternormalisasi Terbobot (Y = W × R)';
+                thead.innerHTML = `
+                    <tr>
+                        <th class="py-3 px-4">Kode</th>
+                        <th class="py-3 px-4 font-sans">Kabupaten / Kota</th>
+                        <th class="py-3 px-4 text-right">y1 (w1·r1)</th>
+                        <th class="py-3 px-4 text-right">y2 (w2·r2)</th>
+                        <th class="py-3 px-4 text-right">y3 (w3·r3)</th>
+                        <th class="py-3 px-4 text-right">y4 (w4·r4)</th>
+                        <th class="py-3 px-4 text-right">y5 (w5·r5)</th>
+                    </tr>`;
+                tbody.innerHTML = top.items.map(it => `
+                    <tr class="hover:bg-navy-800/40">
+                        <td class="py-2.5 px-4 text-cyan-400 font-bold">${it.kode}</td>
+                        <td class="py-2.5 px-4 font-sans text-white">${it.kabKota}</td>
+                        ${it.y.map(v => `<td class="py-2.5 px-4 text-right text-emerald-300">${v.toFixed(5)}</td>`).join('')}
+                    </tr>
+                `).join('');
+            } else {
+                heading.textContent = '3. Jarak Solusi Ideal (D+, D-) & Nilai Preferensi Relatif (Ci)';
+                thead.innerHTML = `
+                    <tr>
+                        <th class="py-3 px-4">Kode</th>
+                        <th class="py-3 px-4 font-sans">Kabupaten / Kota</th>
+                        <th class="py-3 px-4 text-right text-rose-400">Jarak D+</th>
+                        <th class="py-3 px-4 text-right text-emerald-400">Jarak D-</th>
+                        <th class="py-3 px-4 text-right text-cyan-400">Nilai Preferensi (Ci)</th>
+                        <th class="py-3 px-4 text-center">Peringkat</th>
+                    </tr>`;
+                tbody.innerHTML = top.items.map(it => `
+                    <tr class="hover:bg-navy-800/40">
+                        <td class="py-2.5 px-4 text-cyan-400 font-bold">${it.kode}</td>
+                        <td class="py-2.5 px-4 font-sans text-white">${it.kabKota}</td>
+                        <td class="py-2.5 px-4 text-right text-rose-300">${it.dPos.toFixed(5)}</td>
+                        <td class="py-2.5 px-4 text-right text-emerald-300">${it.dNeg.toFixed(5)}</td>
+                        <td class="py-2.5 px-4 text-right font-bold text-cyan-300">${it.ci.toFixed(5)}</td>
+                        <td class="py-2.5 px-4 text-center"><span class="px-2 py-0.5 rounded bg-navy-800 text-amber-300">#${it.rank}</span></td>
+                    </tr>
+                `).join('');
+            }
+        }
+
+        function renderRankingAndCharts() {
+            const ranked = appState.topsisResult ? appState.topsisResult.ranked : [];
+
+            const countUtama = ranked.filter(r => r.category === 'Prioritas Utama').length;
+            const countMenengah = ranked.filter(r => r.category === 'Prioritas Menengah').length;
+            const countLanjutan = ranked.filter(r => r.category === 'Prioritas Lanjutan').length;
+
+            document.getElementById('stat-cat-utama').textContent = countUtama;
+            document.getElementById('stat-cat-menengah').textContent = countMenengah;
+            document.getElementById('stat-cat-lanjutan').textContent = countLanjutan;
+
+            document.getElementById('top-rank-summary').textContent = ranked.length > 0
+                ? `#1 ${ranked[0].kabKota} (${ranked[0].provinsi}) — Ci: ${ranked[0].ci.toFixed(4)}`
+                : 'Belum ada data diinput';
+
+            // Filter tabel hasil
+            const q = appState.rankingSearch.toLowerCase();
+            const filtered = ranked.filter(item => {
+                const matchCat = appState.rankingCatFilter === 'ALL' || item.category === appState.rankingCatFilter;
+                const matchSearch = item.kabKota.toLowerCase().includes(q) ||
+                    item.provinsi.toLowerCase().includes(q) ||
+                    item.kode.toLowerCase().includes(q) ||
+                    String(item.rank) === q;
+                return matchCat && matchSearch;
+            });
+
+            const tbody = document.getElementById('ranking-results-body');
+            if (filtered.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="13" class="py-10 text-center text-slate-400">
+                            ${ranked.length === 0 ? 'Belum ada hasil perangkingan. Silakan input data daerah terlebih dahulu.' : 'Tidak ada hasil peringkat yang sesuai filter.'}
+                        </td>
+                    </tr>`;
+            } else {
+                tbody.innerHTML = filtered.map(item => {
+                    const catBadge = item.category === 'Prioritas Utama'
+                        ? 'bg-rose-500/20 text-rose-300 border-rose-500/40'
+                        : item.category === 'Prioritas Menengah'
+                        ? 'bg-amber-500/20 text-amber-300 border-amber-500/40'
+                        : 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40';
+
+                    const rankEl = item.rank === 1
+                        ? `<span class="inline-flex items-center justify-center w-7 h-7 rounded-full bg-gradient-to-br from-amber-400 to-amber-600 text-navy-950 font-extrabold text-xs shadow">1</span>`
+                        : `<span class="font-mono font-bold text-slate-200">#${item.rank}</span>`;
+
+                    return `
+                        <tr class="hover:bg-navy-800/50 transition">
+                            <td class="py-3 px-4 text-center">${rankEl}</td>
+                            <td class="py-3 px-4 font-mono text-xs text-cyan-400">${item.kode}</td>
+                            <td class="py-3 px-4 font-semibold text-white">${item.kabKota}</td>
+                            <td class="py-3 px-4 text-xs text-slate-300">${item.provinsi}</td>
+                            <td class="py-3 px-4 text-right font-mono text-xs text-slate-200">${fmtNum(item.c1, 1)}</td>
+                            <td class="py-3 px-4 text-right font-mono text-xs text-slate-200">${fmtNum(item.c2, 1)}%</td>
+                            <td class="py-3 px-4 text-right font-mono text-xs text-slate-200">${fmtNum(item.c3)}</td>
+                            <td class="py-3 px-4 text-right font-mono text-xs text-slate-200">${fmtNum(item.c4)}</td>
+                            <td class="py-3 px-4 text-center font-mono text-xs text-slate-200">${item.c5}</td>
+                            <td class="py-3 px-4 text-right font-mono text-xs text-rose-300">${item.dPos.toFixed(4)}</td>
+                            <td class="py-3 px-4 text-right font-mono text-xs text-emerald-300">${item.dNeg.toFixed(4)}</td>
+                            <td class="py-3 px-4 text-right font-mono font-bold text-cyan-300">${item.ci.toFixed(4)}</td>
+                            <td class="py-3 px-4 text-center">
+                                <span class="px-2.5 py-1 rounded-full text-[11px] font-semibold border whitespace-nowrap ${catBadge}">
+                                    ${item.category}
+                                </span>
+                            </td>
+                        </tr>
+                    `;
+                }).join('');
+            }
+
+            updateCharts(ranked.slice(0, 15), [countUtama, countMenengah, countLanjutan]);
+        }
+
+        function updateCharts(top15, catCounts) {
+            const barCtx = document.getElementById('rankingBarChart').getContext('2d');
+            const labels = top15.map(d => `#${d.rank} ${d.kabKota}`);
+            const values = top15.map(d => Number(d.ci.toFixed(4)));
+
+            if (appState.barChart) {
+                appState.barChart.data.labels = labels;
+                appState.barChart.data.datasets[0].data = values;
+                appState.barChart.update();
+            } else {
+                appState.barChart = new Chart(barCtx, {
+                    type: 'bar',
+                    data: {
+                        labels,
+                        datasets: [{
+                            label: 'Skor Preferensi TOPSIS (Ci)',
+                            data: values,
+                            backgroundColor: 'rgba(6, 182, 212, 0.78)',
+                            borderColor: '#22D3EE',
+                            borderWidth: 1.5,
+                            borderRadius: 6
+                        }]
+                    },
+                    options: {
+                        indexAxis: 'y',
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: { legend: { display: false } },
+                        scales: {
+                            x: {
+                                min: 0,
+                                max: 1,
+                                grid: { color: 'rgba(148, 163, 184, 0.1)' },
+                                ticks: { color: '#94A3B8', font: { family: 'JetBrains Mono', size: 11 } }
+                            },
+                            y: {
+                                grid: { display: false },
+                                ticks: { color: '#E2E8F0', font: { size: 11 } }
+                            }
+                        }
+                    }
+                });
+            }
+
+            const doughCtx = document.getElementById('categoryDoughnutChart').getContext('2d');
+            if (appState.doughnutChart) {
+                appState.doughnutChart.data.datasets[0].data = catCounts;
+                appState.doughnutChart.update();
+            } else {
+                appState.doughnutChart = new Chart(doughCtx, {
+                    type: 'doughnut',
+                    data: {
+                        labels: ['Prioritas Utama', 'Prioritas Menengah', 'Prioritas Lanjutan'],
+                        datasets: [{
+                            data: catCounts,
+                            backgroundColor: ['#F43F5E', '#F59E0B', '#10B981'],
+                            borderColor: '#050B24',
+                            borderWidth: 2
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: {
+                                position: 'bottom',
+                                labels: { color: '#CBD5E1', font: { size: 11 }, boxWidth: 12 }
+                            }
+                        }
+                    }
+                });
+            }
+        }
+
+        function recalculateAndRenderAll() {
+            appState.records.sort(compareKodeNatural);
+            appState.ahpResult = computeAHP(appState.ahpMatrix);
+            appState.topsisResult = computeTOPSIS(appState.records, appState.ahpResult.weights);
+
+            renderKPIAndDBStatus();
+            renderAHP();
+            renderDatabaseTable();
+            renderTOPSISSteps();
+            renderRankingAndCharts();
+
+            if (!document.getElementById('editing-id').value) {
+                document.getElementById('input-kode').value = suggestNextCode();
+            }
+        }
+
+        /**
+         * 8. CRUD HANDLERS (EDIT, DELETE, IMPORT, EXPORT)
+         */
+        window.startEditRecord = function(id) {
+            const rec = appState.records.find(r => r.id === id);
+            if (!rec) return;
+
+            document.getElementById('editing-id').value = rec.id;
+            document.getElementById('input-kode').value = rec.kode;
+            document.getElementById('input-provinsi').value = rec.provinsi;
+            document.getElementById('input-kabkota').value = rec.kabKota;
+            document.getElementById('input-c1').value = rec.c1;
+            document.getElementById('input-c2').value = rec.c2;
+            document.getElementById('input-c3').value = rec.c3;
+            document.getElementById('input-c4').value = rec.c4;
+            document.getElementById('input-c5').value = rec.c5;
+
+            document.getElementById('form-title').innerHTML = `<i class="fa-solid fa-pen text-amber-400"></i><span>Edit Data Daerah (${rec.kode} - ${rec.kabKota})</span>`;
+            document.getElementById('edit-mode-badge').classList.remove('hidden');
+            document.getElementById('submit-btn-text').textContent = 'Update Data';
+            document.getElementById('cancel-edit-btn').classList.remove('hidden');
+            document.getElementById('input-database').scrollIntoView({ behavior: 'smooth' });
+        };
+
+        function resetFormToCreateMode() {
+            document.getElementById('alternatif-form').reset();
+            document.getElementById('editing-id').value = '';
+            document.getElementById('input-kode').value = suggestNextCode();
+            document.getElementById('input-c5').value = '5';
+            document.getElementById('form-title').innerHTML = `<i class="fa-solid fa-pen-to-square text-cyan-400"></i><span>Form Tambah Data Kabupaten / Kota</span>`;
+            document.getElementById('edit-mode-badge').classList.add('hidden');
+            document.getElementById('submit-btn-text').textContent = 'Simpan ke DB';
+            document.getElementById('cancel-edit-btn').classList.add('hidden');
+        }
+
+        window.confirmDeleteRecord = function(id) {
+            const rec = appState.records.find(r => r.id === id);
+            if (!rec) return;
+            openConfirmModal(
+                'Hapus Data Daerah?',
+                `Anda akan menghapus "${rec.kode} - ${rec.kabKota}" dari database. Perangkingan TOPSIS akan otomatis dihitung ulang.`,
+                async () => {
+                    await db.deleteAlternatif(id);
+                    appState.records = appState.records.filter(r => r.id !== id);
+                    recalculateAndRenderAll();
+                    showToast(`Data ${rec.kabKota} berhasil dihapus.`);
+                }
+            );
+        };
+
+        function parseCSVText(text) {
+            const lines = text.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+            const imported = [];
+            lines.forEach((line, index) => {
+                // Skip header jika mengandung kata Kode atau Provinsi
+                if (index === 0 && /kode|provinsi|timbulan/i.test(line)) return;
+                const sep = line.includes(';') ? ';' : ',';
+                const cols = line.split(sep).map(c => c.replace(/^"|"$/g, '').trim());
+                if (cols.length >= 8) {
+                    const c1 = parseFloat(cols[3]);
+                    const c2 = parseFloat(cols[4]);
+                    const c3 = parseInt(cols[5], 10);
+                    const c4 = parseInt(cols[6], 10);
+                    const c5 = parseInt(cols[7], 10);
+                    if (!isNaN(c1) && !isNaN(c2) && !isNaN(c3) && !isNaN(c4) && !isNaN(c5)) {
+                        imported.push({
+                            id: crypto.randomUUID ? crypto.randomUUID() : `id_${Date.now()}_${index}`,
+                            kode: cols[0] || `A${index + 1}`,
+                            provinsi: cols[1] || 'Jawa Barat',
+                            kabKota: cols[2] || `Daerah ${index + 1}`,
+                            c1,
+                            c2,
+                            c3,
+                            c4,
+                            c5: Math.min(5, Math.max(1, c5))
+                        });
+                    }
+                }
+            });
+            return imported;
+        }
+
+        /**
+         * 9. INISIALISASI APLIKASI & EVENT LISTENERS
+         */
+        document.addEventListener('DOMContentLoaded', async () => {
+            // 1. Populate Dropdown Provinsi
+            const provSelect = document.getElementById('input-provinsi');
+            PROVINCES_38.forEach(p => {
+                const opt = document.createElement('option');
+                opt.value = p;
+                opt.textContent = p;
+                provSelect.appendChild(opt);
+            });
+
+            // 2. Inisialisasi Database (IndexedDB) & Muat Data Tersimpan (0 data jika baru pertama kali)
+            await db.init();
+            const savedMatrix = await db.getAHPMatrix();
+            if (savedMatrix && Array.isArray(savedMatrix) && savedMatrix.length === 5) {
+                appState.ahpMatrix = savedMatrix;
+            } else {
+                await db.saveAHPMatrix(appState.ahpMatrix);
+            }
+
+            appState.records = await db.getAllAlternatif();
+            recalculateAndRenderAll();
+
+            // 3. Submit Form Input Manual / Edit
+            document.getElementById('alternatif-form').addEventListener('submit', async (e) => {
+                e.preventDefault();
+                const editingId = document.getElementById('editing-id').value;
+                const record = {
+                    id: editingId || (crypto.randomUUID ? crypto.randomUUID() : `rec_${Date.now()}`),
+                    kode: document.getElementById('input-kode').value.trim(),
+                    provinsi: document.getElementById('input-provinsi').value,
+                    kabKota: document.getElementById('input-kabkota').value.trim(),
+                    c1: parseFloat(document.getElementById('input-c1').value),
+                    c2: parseFloat(document.getElementById('input-c2').value),
+                    c3: parseInt(document.getElementById('input-c3').value, 10),
+                    c4: parseInt(document.getElementById('input-c4').value, 10),
+                    c5: parseInt(document.getElementById('input-c5').value, 10)
+                };
+
+                await db.saveAlternatif(record);
+                if (editingId) {
+                    const idx = appState.records.findIndex(r => r.id === editingId);
+                    if (idx >= 0) appState.records[idx] = record;
+                    showToast(`Data ${record.kabKota} berhasil diperbarui!`);
+                } else {
+                    appState.records.push(record);
+                    showToast(`Data ${record.kabKota} disimpan & dihitung otomatis!`);
+                }
+
+                resetFormToCreateMode();
+                recalculateAndRenderAll();
+            });
+
+            document.getElementById('cancel-edit-btn').addEventListener('click', resetFormToCreateMode);
+
+            // 4. Tombol Reset Matriks AHP Default Dataset
+            document.getElementById('reset-ahp-default-btn').addEventListener('click', async () => {
+                appState.ahpMatrix = JSON.parse(JSON.stringify(DEFAULT_AHP_MATRIX));
+                await db.saveAHPMatrix(appState.ahpMatrix);
+                recalculateAndRenderAll();
+                showToast('Matriks AHP dikembalikan ke standar default dataset (CR: 0.0167).');
+            });
+
+            // 5. Tombol Tambah Cepat 1 Contoh Uji (Sesuai angka riil Kab. Tangerang di dataset untuk verifikasi)
+            document.getElementById('add-sample-row-btn').addEventListener('click', async () => {
+                const samplesPool = [
+                    { provinsi: 'Banten', kabKota: 'Kab. Tangerang', c1: 2158.31, c2: 75.04, c3: 52, c4: 1, c5: 5 },
+                    { provinsi: 'Jawa Barat', kabKota: 'Kab. Bekasi', c1: 1890.40, c2: 71.20, c3: 45, c4: 1, c5: 5 },
+                    { provinsi: 'DKI Jakarta', kabKota: 'Kota Jakarta Timur', c1: 2105.00, c2: 42.15, c3: 180, c4: 1, c5: 5 },
+                    { provinsi: 'Jawa Timur', kabKota: 'Kab. Gresik', c1: 640.25, c2: 34.10, c3: 245, c4: 2, c5: 5 }
+                ];
+                const pick = samplesPool[appState.records.length % samplesPool.length];
+                const rec = {
+                    id: crypto.randomUUID ? crypto.randomUUID() : `sample_${Date.now()}`,
+                    kode: suggestNextCode(),
+                    ...pick
+                };
+                await db.saveAlternatif(rec);
+                appState.records.push(rec);
+                recalculateAndRenderAll();
+                showToast(`Contoh data "${rec.kabKota}" ditambahkan ke database.`);
+            });
+
+            // Helper konversi teks Status RIPS SIPSN menjadi skor 1-5
+            function mapRipsToScore(val) {
+                if (typeof val === 'number' && !isNaN(val)) {
+                    return Math.min(5, Math.max(1, Math.round(val)));
+                }
+                const str = String(val ?? '').trim();
+                const numMatch = parseFloat(str.replace(',', '.'));
+                if (!isNaN(numMatch) && /^[1-5](\.0+)?$/.test(str)) {
+                    return Math.min(5, Math.max(1, Math.round(numMatch)));
+                }
+                const norm = str.toLowerCase();
+                if (!norm || norm === '-' || norm.includes('belum ada informasi')) return 1;
+                if (norm.includes('tidak ada')) return 1;
+                if (norm.includes('perencanaan') || norm.includes('rencana')) return 2;
+                if (norm.includes('draft')) return 3;
+                if (norm.includes('belum disahkan') || norm.includes('tidak lengkap') || norm.includes('belum terlampir') || norm.includes('tidak sesuai')) return 4;
+                if (norm.includes('sudah disahkan') || (norm.includes('ada') && !norm.includes('belum'))) return 5;
+                return 1;
+            }
+
+            // Helper parsing numerik aman untuk format angka SIPSN (.xls / .xlsx)
+            function parseSafeNumber(v) {
+                if (typeof v === 'number') return isNaN(v) ? NaN : v;
+                if (v === null || v === undefined) return NaN;
+                const raw = String(v).trim();
+                if (!raw || raw === '-' || raw.toLowerCase() === 'nan') return NaN;
+                const cleaned = raw.replace(/\s+/g, '').replace(',', '.');
+                return parseFloat(cleaned);
+            }
+
+            // Helper ekstraksi khusus tabel "Detil Informasi" pada file ekspor SIPSN (seperti coba.xls)
+            function parseSIPSNDetailRows(rows) {
+                let headerRowIdx = -1;
+                let colMap = {};
+
+                for (let i = 0; i < rows.length; i++) {
+                    const row = rows[i];
+                    if (!Array.isArray(row)) continue;
+                    const normalized = row.map(c => String(c ?? '').trim().toLowerCase());
+                    const hasNo = normalized.includes('no');
+                    const hasProv = normalized.includes('provinsi');
+                    const hasKab = normalized.some(c => c.includes('kota/kabupaten') || c.includes('kabupaten/kota') || c.includes('kab/kota'));
+                    const hasTimbulan = normalized.some(c => c.includes('timbulan'));
+
+                    if (hasNo && hasProv && (hasKab || hasTimbulan)) {
+                        headerRowIdx = i;
+                        normalized.forEach((colName, idx) => {
+                            if (colName === 'no') colMap.no = idx;
+                            else if (colName === 'provinsi') colMap.provinsi = idx;
+                            else if (colName.includes('kota/kabupaten') || colName.includes('kabupaten/kota') || colName.includes('kab/kota')) colMap.kabKota = idx;
+                            else if (colName === 'bsu aktif') colMap.c3 = idx;
+                            else if (colName === 'bsi aktif') colMap.c4 = idx;
+                            else if (colName === 'status rips') colMap.c5 = idx;
+                            else if (colName.includes('timbulan')) colMap.c1 = idx;
+                            else if (colName.includes('belum terkelola')) colMap.c2 = idx;
+                        });
+                        break;
+                    }
+                }
+
+                if (headerRowIdx === -1 || colMap.provinsi === undefined || colMap.kabKota === undefined || colMap.c1 === undefined) {
+                    return [];
+                }
+
+                const extracted = [];
+                for (let r = headerRowIdx + 1; r < rows.length; r++) {
+                    const cols = rows[r];
+                    if (!Array.isArray(cols)) continue;
+
+                    const noVal = parseSafeNumber(cols[colMap.no ?? 0]);
+                    const provinsi = String(cols[colMap.provinsi] ?? '').trim();
+                    const kabKota = String(cols[colMap.kabKota] ?? '').trim();
+
+                    if (isNaN(noVal) || !provinsi || !kabKota) continue;
+
+                    const c1 = parseSafeNumber(cols[colMap.c1]);
+                    let c2 = colMap.c2 !== undefined ? parseSafeNumber(cols[colMap.c2]) : NaN;
+                    if (isNaN(c2)) {
+                        const terkelolaIdx = rows[headerRowIdx].findIndex(h => String(h ?? '').trim().toLowerCase().includes('terkelola') && !String(h ?? '').trim().toLowerCase().includes('belum'));
+                        const terkelolaVal = terkelolaIdx >= 0 ? parseSafeNumber(cols[terkelolaIdx]) : NaN;
+                        c2 = !isNaN(terkelolaVal) ? Math.max(0, Math.min(100, Number((100 - terkelolaVal).toFixed(2)))) : 0;
+                    }
+
+                    const c3Raw = colMap.c3 !== undefined ? parseSafeNumber(cols[colMap.c3]) : 0;
+                    const c4Raw = colMap.c4 !== undefined ? parseSafeNumber(cols[colMap.c4]) : 0;
+                    const c3 = isNaN(c3Raw) ? 0 : Math.max(0, Math.round(c3Raw));
+                    const c4 = isNaN(c4Raw) ? 0 : Math.max(0, Math.round(c4Raw));
+                    const c5 = colMap.c5 !== undefined ? mapRipsToScore(cols[colMap.c5]) : 1;
+
+                    if (!isNaN(c1) && !isNaN(c2)) {
+                        extracted.push({
+                            id: crypto.randomUUID ? crypto.randomUUID() : `sipsn_${Date.now()}_${r}`,
+                            kode: `A${Math.round(noVal)}`,
+                            provinsi,
+                            kabKota,
+                            c1,
+                            c2,
+                            c3,
+                            c4,
+                            c5
+                        });
+                    }
+                }
+
+                return extracted;
+            }
+
+            // Helper parsing baris array 2D dari Excel (.xls / .xlsx): mendukung format SIPSN maupun template 8 kolom
+            function parseExcelRows(rows) {
+                const sipsnRows = parseSIPSNDetailRows(rows);
+                if (sipsnRows.length > 0) {
+                    return sipsnRows;
+                }
+
+                const imported = [];
+                rows.forEach((cols, index) => {
+                    if (!Array.isArray(cols) || cols.length < 8) return;
+                    const firstCell = String(cols[0] ?? '').trim();
+                    const secondCell = String(cols[1] ?? '').trim();
+                    if (index === 0 && /kode|provinsi|timbulan|kab/i.test(firstCell + ' ' + secondCell)) return;
+
+                    const c1 = parseSafeNumber(cols[3]);
+                    const c2 = parseSafeNumber(cols[4]);
+                    const c3 = Math.round(parseSafeNumber(cols[5]));
+                    const c4 = Math.round(parseSafeNumber(cols[6]));
+                    const c5 = mapRipsToScore(cols[7]);
+
+                    if (!isNaN(c1) && !isNaN(c2) && !isNaN(c3) && !isNaN(c4) && !isNaN(c5)) {
+                        imported.push({
+                            id: crypto.randomUUID ? crypto.randomUUID() : `xls_${Date.now()}_${index}`,
+                            kode: firstCell || `A${index + 1}`,
+                            provinsi: secondCell || 'Jawa Barat',
+                            kabKota: String(cols[2] ?? '').trim() || `Daerah ${index + 1}`,
+                            c1,
+                            c2,
+                            c3,
+                            c4,
+                            c5
+                        });
+                    }
+                });
+                return imported;
+            }
+
+            // 6. Impor File Excel (.xls / .xlsx) / CSV / JSON
+            document.getElementById('import-file-input').addEventListener('change', async (e) => {
+                const file = e.target.files[0];
+                if (!file) return;
+
+                const fileName = file.name.toLowerCase();
+                const isExcel = fileName.endsWith('.xls') || fileName.endsWith('.xlsx');
+                const reader = new FileReader();
+
+                reader.onload = async (ev) => {
+                    try {
+                        let newRecords = [];
+                        if (isExcel) {
+                            if (typeof XLSX === 'undefined') {
+                                showToast('Library pembaca Excel belum termuat. Periksa koneksi internet Anda.', 'error');
+                                return;
+                            }
+                            const data = new Uint8Array(ev.target.result);
+                            const workbook = XLSX.read(data, { type: 'array' });
+                            for (const sheetName of workbook.SheetNames) {
+                                const worksheet = workbook.Sheets[sheetName];
+                                const rows = XLSX.utils.sheet_to_json(worksheet, { header: 1, defval: '' });
+                                const parsedRows = parseExcelRows(rows);
+                                if (parsedRows.length > 0) {
+                                    newRecords = parsedRows;
+                                    break;
+                                }
+                            }
+                        } else if (fileName.endsWith('.json')) {
+                            const parsed = JSON.parse(ev.target.result);
+                            const arr = Array.isArray(parsed) ? parsed : (parsed.records || []);
+                            newRecords = arr.map((item, idx) => ({
+                                id: item.id || (crypto.randomUUID ? crypto.randomUUID() : `imp_${Date.now()}_${idx}`),
+                                kode: item.kode || `A${idx + 1}`,
+                                provinsi: item.provinsi || 'Jawa Barat',
+                                kabKota: item.kabKota || item.name || `Daerah ${idx + 1}`,
+                                c1: Number(item.c1),
+                                c2: Number(item.c2),
+                                c3: Number(item.c3),
+                                c4: Number(item.c4),
+                                c5: Number(item.c5)
+                            }));
+                        } else {
+                            newRecords = parseCSVText(ev.target.result);
+                        }
+
+                        if (newRecords.length === 0) {
+                            showToast('Format file tidak valid atau tidak ada baris data yang terbaca.', 'error');
+                            return;
+                        }
+
+                        newRecords.sort(compareKodeNatural);
+                        await db.bulkSaveAlternatif(newRecords);
+                        appState.records = await db.getAllAlternatif();
+                        recalculateAndRenderAll();
+                        showToast(`Berhasil mengimpor ${newRecords.length} data dari ${file.name} ke database!`);
+                    } catch (err) {
+                        showToast('Gagal membaca file impor. Pastikan struktur kolom sesuai template.', 'error');
+                    } finally {
+                        e.target.value = '';
+                    }
+                };
+
+                if (isExcel) {
+                    reader.readAsArrayBuffer(file);
+                } else {
+                    reader.readAsText(file);
+                }
+            });
+
+            // 7a. Unduh Template Excel (.xls)
+            document.getElementById('download-template-xls-btn').addEventListener('click', () => {
+                if (typeof XLSX === 'undefined') {
+                    showToast('Library Excel belum termuat. Gunakan Unduh Template CSV.', 'warning');
+                    return;
+                }
+                const aoa = [
+                    ['Kode', 'Provinsi', 'KabKota', 'C1_Timbulan_TonHari', 'C2_BelumTerkelola_Persen', 'C3_BSU_Aktif', 'C4_BSI_Aktif', 'C5_Skor_RIPS'],
+                    ['A1', 'Banten', 'Kab. Tangerang', 2158.31, 75.04, 52, 1, 5],
+                    ['A2', 'Jawa Barat', 'Kab. Bekasi', 1890.40, 71.20, 45, 1, 5]
+                ];
+                const ws = XLSX.utils.aoa_to_sheet(aoa);
+                const wb = XLSX.utils.book_new();
+                XLSX.utils.book_append_sheet(wb, ws, 'Data_SIPSN');
+                XLSX.writeFile(wb, 'Template_Input_SPK_Bank_Sampah_SIPSN.xls', { bookType: 'xls' });
+                showToast('Template Excel (.xls) berhasil diunduh!');
+            });
+
+            // 7b. Unduh Template CSV
+            document.getElementById('download-template-csv-btn').addEventListener('click', () => {
+                const csv = [
+                    'Kode,Provinsi,KabKota,C1_Timbulan_TonHari,C2_BelumTerkelola_Persen,C3_BSU_Aktif,C4_BSI_Aktif,C5_Skor_RIPS',
+                    'A1,Banten,Kab. Tangerang,2158.31,75.04,52,1,5',
+                    'A2,Jawa Barat,Kab. Bekasi,1890.40,71.20,45,1,5'
+                ].join('\n');
+                const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = 'Template_Input_SPK_Bank_Sampah_SIPSN.csv';
+                a.click();
+                URL.revokeObjectURL(url);
+            });
+
+            // 8. Backup Database JSON
+            document.getElementById('export-json-btn').addEventListener('click', () => {
+                const payload = {
+                    exportedAt: new Date().toISOString(),
+                    ahpMatrix: appState.ahpMatrix,
+                    records: appState.records
+                };
+                const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `Backup_Database_SPK_BankSampah_${appState.records.length}_Data.json`;
+                a.click();
+                URL.revokeObjectURL(url);
+                showToast('Backup database JSON berhasil diunduh.');
+            });
+
+            // 9. Ekspor Hasil Perangkingan CSV
+            document.getElementById('export-ranking-csv-btn').addEventListener('click', () => {
+                const ranked = appState.topsisResult ? appState.topsisResult.ranked : [];
+                if (ranked.length === 0) {
+                    showToast('Belum ada data peringkat untuk diekspor.', 'warning');
+                    return;
+                }
+                const header = 'Peringkat,Kode,Kabupaten_Kota,Provinsi,C1_Timbulan,C2_BelumTerkelola,C3_BSU,C4_BSI,C5_RIPS,Jarak_D_Positif,Jarak_D_Negatif,Nilai_Preferensi_Ci,Kategori_Prioritas';
+                const rows = ranked.map(r => [
+                    r.rank,
+                    r.kode,
+                    `"${r.kabKota}"`,
+                    `"${r.provinsi}"`,
+                    r.c1,
+                    r.c2,
+                    r.c3,
+                    r.c4,
+                    r.c5,
+                    r.dPos.toFixed(6),
+                    r.dNeg.toFixed(6),
+                    r.ci.toFixed(6),
+                    `"${r.category}"`
+                ].join(','));
+
+                const blob = new Blob([[header, ...rows].join('\n')], { type: 'text/csv;charset=utf-8;' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = 'Hasil_Perangkingan_AHP_TOPSIS_Bank_Sampah.csv';
+                a.click();
+                URL.revokeObjectURL(url);
+                showToast('Hasil perangkingan CSV berhasil diekspor!');
+            });
+
+            // 10. Hapus Semua Data Database
+            document.getElementById('clear-db-btn').addEventListener('click', () => {
+                if (appState.records.length === 0) {
+                    showToast('Database sudah dalam keadaan kosong.', 'warning');
+                    return;
+                }
+                openConfirmModal(
+                    'Kosongkan Seluruh Database?',
+                    `Semua (${appState.records.length}) data kabupaten/kota yang tersimpan di IndexedDB akan dihapus permanen.`,
+                    async () => {
+                        await db.clearAllAlternatif();
+                        appState.records = [];
+                        resetFormToCreateMode();
+                        recalculateAndRenderAll();
+                        showToast('Seluruh data berhasil dihapus. Database kembali kosong.');
+                    }
+                );
+            });
+
+            // 11. Tabs & Search Listeners
+            document.querySelectorAll('.topsis-tab-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    document.querySelectorAll('.topsis-tab-btn').forEach(b => {
+                        b.className = 'topsis-tab-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-300 hover:text-white transition';
+                    });
+                    btn.className = 'topsis-tab-btn active px-3 py-1.5 rounded-lg text-xs font-semibold bg-cyan-500 text-navy-950 transition';
+                    appState.activeStepTab = btn.dataset.stepTab;
+                    renderTOPSISSteps();
+                });
+            });
+
+            document.getElementById('db-search-input').addEventListener('input', (e) => {
+                appState.dbSearch = e.target.value;
+                renderDatabaseTable();
+            });
+
+            document.getElementById('ranking-search-input').addEventListener('input', (e) => {
+                appState.rankingSearch = e.target.value;
+                renderRankingAndCharts();
+            });
+
+            document.getElementById('ranking-cat-filter').addEventListener('change', (e) => {
+                appState.rankingCatFilter = e.target.value;
+                renderRankingAndCharts();
+            });
+
+            // 12. Mobile Sidebar & Scroll Spy
+            const sidebar = document.getElementById('sidebar');
+            const overlay = document.getElementById('mobile-overlay');
+            const toggleNav = (open) => {
+                sidebar.classList.toggle('-translate-x-full', !open);
+                overlay.classList.toggle('hidden', !open);
+            };
+            document.getElementById('mobile-menu-btn').addEventListener('click', () => toggleNav(true));
+            document.getElementById('close-sidebar-btn').addEventListener('click', () => toggleNav(false));
+            overlay.addEventListener('click', () => toggleNav(false));
+            document.querySelectorAll('.nav-link').forEach(l => l.addEventListener('click', () => {
+                if (window.innerWidth < 1024) toggleNav(false);
+            }));
+
+            const sections = document.querySelectorAll('section[id]');
+            const navLinks = document.querySelectorAll('.nav-link');
+            window.addEventListener('scroll', () => {
+                let current = '';
+                sections.forEach(sec => {
+                    if (window.scrollY >= sec.offsetTop - 150) current = sec.id;
+                });
+                navLinks.forEach(link => {
+                    link.classList.toggle('active', link.getAttribute('href') === `#${current}`);
+                });
+            });
+        });
+    </script>
+</body>
+</html>
